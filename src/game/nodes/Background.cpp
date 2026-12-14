@@ -63,7 +63,7 @@ bool Background::init(int backgroundID) {
 
     sprite_->setAnchorPoint(PointZero);
     sprite_->setScale(Director::get()->getScreenScaleFactorMax());
-    sprite_->setColor(constants::colors::kDefaultBackgroundColor);
+    sprite_->setColor(constants::colors::DefaultBackgroundColor);
     sprite_->setContentSize(Director::get()->getVisibleSize() / sprite_->getScale());
 
     setIgnoreCameraPosition(true);

@@ -51,14 +51,14 @@ void Ground::createTiles() {
                                                             // TODO: find a way to make "uhd" resolve automatically
     primarySprite_ = addChild(TilingSprite::create(std::format("groundSquare_{:02d}_001-uhd.png", options_.groundID)));
     primarySprite_->setContentWidth(visibleSize.width);
-    primarySprite_->setColor(constants::colors::kDefaultGroundColor);
+    primarySprite_->setColor(constants::colors::DefaultGroundColor);
     primarySprite_->setAnchorPointY(1.0f);
 
-    secondarySprite_ = (options_.groundID >= constants::kMinSecondaryGroundID)
+    secondarySprite_ = (options_.groundID >= constants::MinSecondaryGroundID)
         ? addChild(TilingSprite::create(std::format("groundSquare_{:02d}_2_001-uhd.png", options_.groundID)))
         : addChild(TilingSprite::createEmpty());
     secondarySprite_->setContentWidth(visibleSize.width);
-    secondarySprite_->setColor(constants::colors::kDefaultGroundColor);
+    secondarySprite_->setColor(constants::colors::DefaultGroundColor);
     secondarySprite_->setAnchorPointY(1.0f);
 }
 

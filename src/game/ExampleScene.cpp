@@ -8,9 +8,9 @@ namespace opendash
 static Point moveVector = {1, 0};
 
 void ExampleScene::update(float dt) {
-    float movementAmount = constants::player::kSpeedNormal *
-                           constants::player::kTimeModNormal *
-                           constants::player::kPhysicsFrameRate *
+    float movementAmount = constants::player::SpeedNormal *
+                           constants::player::TimeModNormal *
+                           constants::player::PhysicsFrameRate *
                            dt;
 
     Director::get()->moveCameraByX(movementAmount);
@@ -86,11 +86,11 @@ bool ExampleScene::init() {
 
     Director::get()->scheduleOnce([this]() {
         addChild(CircleWave::create(
-            constants::presets::kCircleEffectPortalWave
+            constants::presets::CircleEffectPortalWave
         ))->follow(exampleSprite_);
 
         auto circleEffect = addChild(CircleWave::create(
-            constants::presets::kCircleEffectPortalWaveExtra
+            constants::presets::CircleEffectPortalWaveExtra
         ));
 
         circleEffect->follow(exampleSprite_);

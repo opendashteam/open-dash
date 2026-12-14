@@ -66,6 +66,8 @@ struct Color3B {
     static const Color3B VividBlue;
     static const Color3B BrightOrange;
     static const Color3B NeonGreen;
+    static const Color3B HotPink;
+    static const Color3B MintGreen;
 };
 
 inline constexpr Color3B Color3B::White = {255, 255, 255};
@@ -81,6 +83,8 @@ inline constexpr Color3B Color3B::VividRed  = {255, 50, 50};
 inline constexpr Color3B Color3B::VividBlue  = {0, 150, 255};
 inline constexpr Color3B Color3B::BrightOrange = {255, 150, 0};
 inline constexpr Color3B Color3B::NeonGreen = {0, 255, 100};
+inline constexpr Color3B Color3B::HotPink = {255, 0, 150};
+inline constexpr Color3B Color3B::MintGreen = {0, 255, 150};
 
 struct Color4B {
     u8 r, g, b, a;

@@ -132,7 +132,6 @@ private:
     float screenScaleFactorMax_ = 0.0f;
     float screenScale_          = 0.0f;
 
-
     std::vector<std::unique_ptr<Tween>> allTweens_{};
     std::vector<Tween*> activeTweens_{};
     std::vector<Tween*> pendingTweenRemovals_;
