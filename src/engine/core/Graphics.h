@@ -25,6 +25,7 @@ public:
     // GLOBAL STATE //
     virtual void setBlendMode(const BlendMode& blendMode) = 0;
     virtual void setTransform(const glm::mat4& transform) = 0;
+    virtual void setDrawColor(const Color4F& drawColor) = 0;
 
     // Should only be called between beginDraw() and finishDraw()
     virtual void setViewProjectionMatrix(const glm::mat4& viewProjection) = 0;
@@ -37,15 +38,13 @@ public:
     virtual void spriteBatchSetSprite(
         InternalSpriteBatch batch,
         u32 spriteIndex,
-        const glm::mat3& textureTransform,
-        const Color4F& color
+        const glm::mat3& textureTransform
     ) = 0;
     virtual void spriteBatchDestroy(InternalSpriteBatch batch) = 0;
 
     virtual void drawSpriteBatch(
         InternalSpriteBatch raw,
         InternalTexture rawTexture,
-        const Color4F& globalColor,
         u32 count
     ) = 0;
 
@@ -57,7 +56,6 @@ public:
 
     virtual void drawMesh(
         InternalMesh mesh,
-        const Color4F& globalColor,
         InternalTexture rawTexture,
         u32 vertexCount
     ) = 0;
@@ -65,29 +63,19 @@ public:
     virtual void drawSprite(
         InternalTexture texture,
         const glm::mat3& textureTransform,
-        const Color4F& color,
         const engine::TextureWrapParameters& wrapParams
     ) = 0;
 
     inline void drawSprite(
         Texture* texture,
         const glm::mat3& textureTransform,
-        const Color4F& color,
         const engine::TextureWrapParameters& wrapParams
     ) {
-        drawSprite(texture->getInternalObject(), textureTransform, color, wrapParams);
+        drawSprite(texture->getInternalObject(), textureTransform, wrapParams);
     }
 
-    virtual void drawFilledCircle(
-        const engine::Color4F& color,
-        engine::u32 segments
-    ) = 0;
-
-    virtual void drawOutlineCircle(
-        const engine::Color4F& color,
-        engine::u32 segments,
-        engine::u32 lineWidthPx
-    ) = 0;
+    virtual void drawFilledCircle(engine::u32 segments) = 0;
+    virtual void drawOutlineCircle(engine::u32 segments, engine::u32 lineWidthPx) = 0;
 
 public:
     static Graphics* get();

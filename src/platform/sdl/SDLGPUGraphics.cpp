@@ -89,6 +89,10 @@ void SDLGPUGraphics::setTransform(const glm::mat4 &transform) {
     activeTransform_ = transform;
 }
 
+void SDLGPUGraphics::setDrawColor(const engine::Color4F &drawColor) {
+    activeDrawColor_ = drawColor;
+}
+
 struct TextureContainer {
     SDL_GPUTexture* texture;
     u32 width, height;
@@ -262,8 +266,7 @@ void SDLGPUGraphics::spriteBatchResize(InternalSpriteBatch raw, u32 capacity) {
 void SDLGPUGraphics::spriteBatchSetSprite(
     InternalSpriteBatch raw,
     u32 spriteIndex,
-    const glm::mat3& textureTransform,
-    const Color4F& color
+    const glm::mat3& textureTransform
 ) {
     auto batch = (SpriteBatchContainer*)raw;
     if (spriteIndex >= batch->capacity)
@@ -274,7 +277,7 @@ void SDLGPUGraphics::spriteBatchSetSprite(
     for (u32 i = 0; i < 4; i++) {
         glm::vec2 pos = { quadVerticies[i * 2 + 0], quadVerticies[i * 2 + 1] };
 
-        (*quad)[i].color = { color.r, color.g, color.b, color.a };
+        (*quad)[i].color = Color4F::toVector(activeDrawColor_);
         (*quad)[i].position = glm::vec2(activeTransform_ * glm::vec4(pos, 0.0f, 1.0f));
         (*quad)[i].texCoord = glm::vec2(textureTransform * glm::vec3(pos, 1.0f));
     }
@@ -383,7 +386,6 @@ static TextureWrapParameters spriteBatchWrapParams = {
 
 void SDLGPUGraphics::drawMesh(
     InternalMesh rawMesh,
-    const engine::Color4F& globalColor,
     InternalTexture rawTexture,
     u32 vertexCount
 ) {
@@ -394,7 +396,7 @@ void SDLGPUGraphics::drawMesh(
     SDL_GPUBufferBinding vertexBinding{};
     vertexBinding.buffer = mesh->vertexBuffer;
 
-    MeshUBO ubo { activeTransform_, Color4F::toVector(globalColor) };
+    MeshUBO ubo { activeTransform_, Color4F::toVector(activeDrawColor_) };
 
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_MESH_UBO, &ubo, sizeof(ubo));
     if (rawTexture == nullptr)
@@ -426,7 +428,6 @@ struct SpriteBatchPropertiesUBO {
 void SDLGPUGraphics::drawSpriteBatch(
     InternalSpriteBatch raw,
     InternalTexture rawTexture,
-    const engine::Color4F& globalColor,
     u32 count
 ) {
     auto batch = (SpriteBatchContainer*)raw;
@@ -473,7 +474,7 @@ void SDLGPUGraphics::drawSpriteBatch(
     if (!textureBinding.sampler)
         return;
 
-    SpriteBatchPropertiesUBO ubo = { activeTransform_, Color4F::toVector(globalColor) };
+    SpriteBatchPropertiesUBO ubo = { activeTransform_, Color4F::toVector(activeDrawColor_) };
     
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_SPRITE_BATCH_PROPERTIES, &ubo, sizeof(ubo));
 
@@ -509,7 +510,7 @@ struct OutlineCircleUBO {
     float lineWidth;
 };
 
-void SDLGPUGraphics::drawFilledCircle(const Color4F &color, u32 segments)
+void SDLGPUGraphics::drawFilledCircle(u32 segments)
 {
     assert(commandBuffer_);
 
@@ -530,7 +531,7 @@ void SDLGPUGraphics::drawFilledCircle(const Color4F &color, u32 segments)
     SDL_GPUBufferBinding vertexBinding{};
     vertexBinding.buffer = buffer;
 
-    MeshUBO ubo{ activeTransform_, Color4F::toVector(color) };
+    MeshUBO ubo{ activeTransform_, Color4F::toVector(activeDrawColor_) };
 
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_MESH_UBO, &ubo, sizeof(ubo));
     SDL_BindGPUGraphicsPipeline(renderPass_, circlePipeline_.get(activeBlendMode_));
@@ -539,7 +540,7 @@ void SDLGPUGraphics::drawFilledCircle(const Color4F &color, u32 segments)
     SDL_DrawGPUPrimitives(renderPass_, segments, 1, 0, 0);
 }
 
-void SDLGPUGraphics::drawOutlineCircle(const engine::Color4F &color, engine::u32 segments, engine::u32 lineWidthPx) {
+void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments, engine::u32 lineWidthPx) {
     assert(commandBuffer_ && Director::get() != nullptr);
 
     // Cache buffer per segment count lazily
@@ -554,7 +555,7 @@ void SDLGPUGraphics::drawOutlineCircle(const engine::Color4F &color, engine::u32
 
     float lineWidthPhysicalPixels = lineWidthPx / Director::get()->getScreenScale();
 
-    OutlineCircleUBO ubo{ activeTransform_, Color4F::toVector(color), lineWidthPhysicalPixels };
+    OutlineCircleUBO ubo{ activeTransform_, Color4F::toVector(activeDrawColor_), lineWidthPhysicalPixels };
 
     SDL_BindGPUGraphicsPipeline(renderPass_, outlineCirclePipeline_.get(activeBlendMode_));
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_OUTLINE_CIRCLE_UBO, &ubo, sizeof(ubo));
@@ -581,14 +582,13 @@ struct SpritePropertiesUBO {
 void SDLGPUGraphics::drawSprite(
     InternalTexture raw,
     const glm::mat3& textureTransform,
-    const Color4F& color,
     const TextureWrapParameters& wrapParams
 ) {
     assert(commandBuffer_);
 
     auto texture = (TextureContainer*)raw;
 
-    SpritePropertiesUBO ubo = { activeTransform_, textureTransform, Color4F::toVector(color) };
+    SpritePropertiesUBO ubo = { activeTransform_, textureTransform, Color4F::toVector(activeDrawColor_) };
 
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_SPRITE_PROPERTIES, &ubo, sizeof(ubo));
     SDL_BindGPUGraphicsPipeline(renderPass_, defaultSpritePipeline_.get(activeBlendMode_));

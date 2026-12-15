@@ -33,6 +33,7 @@ public:
     // GLOBAL STATE //
     void setBlendMode(const engine::BlendMode& blendMode) override;
     void setTransform(const glm::mat4& transform) override;
+    void setDrawColor(const engine::Color4F& drawColor) override;
 
     void setViewProjectionMatrix(const glm::mat4& viewProjection) override;
 
@@ -50,8 +51,7 @@ public:
     void spriteBatchSetSprite(
         engine::InternalSpriteBatch batch,
         engine::u32 spriteIndex,
-        const glm::mat3& textureTransform,
-        const engine::Color4F& color
+        const glm::mat3& textureTransform
     ) override;
     void spriteBatchDestroy(engine::InternalSpriteBatch batch) override;
 
@@ -63,7 +63,6 @@ public:
 
     void drawMesh(
         engine::InternalMesh mesh,
-        const engine::Color4F& globalColor,
         engine::InternalTexture rawTexture,
         engine::u32 vertexCount
     ) override;
@@ -71,24 +70,20 @@ public:
     void drawSprite(
         engine::InternalTexture texture,
         const glm::mat3& textureTransform,
-        const engine::Color4F& color,
         const engine::TextureWrapParameters& wrapParams
     ) override;
 
     void drawSpriteBatch(
         engine::InternalSpriteBatch raw,
         engine::InternalTexture rawTexture,
-        const engine::Color4F& globalColor,
         engine::u32 count
     ) override;
 
     void drawFilledCircle(
-        const engine::Color4F& color,
         engine::u32 segments
     ) override;
 
     void drawOutlineCircle(
-        const engine::Color4F& color,
         engine::u32 segments,
         engine::u32 lineWidthPx
     ) override;
@@ -133,6 +128,7 @@ private:
     // GLOBAL STATE //
     engine::BlendMode activeBlendMode_ = engine::BlendMode::Normal;
     glm::mat4 activeTransform_ = {};
+    engine::Color4F activeDrawColor_ = {};
 };
 
 }

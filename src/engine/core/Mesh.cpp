@@ -24,13 +24,13 @@ void Mesh::flushRange(u32 index, u32 count) {
     Graphics::get()->meshFlushBufferRange(internal_, index, count);
 }
 
-void Mesh::drawSolid(const Color4F& globalColor) const {
-    Graphics::get()->drawMesh(internal_, globalColor, nullptr, vertexCount_);
+void Mesh::drawSolid() const {
+    Graphics::get()->drawMesh(internal_, nullptr, vertexCount_);
 }
 
-void Mesh::drawTextured(Texture* texture, const Color4F& globalColor) const {
+void Mesh::drawTextured(Texture* texture) const {
     assert(texture);
-    Graphics::get()->drawMesh(internal_, globalColor, texture->getInternalObject(), vertexCount_);
+    Graphics::get()->drawMesh(internal_, texture->getInternalObject(), vertexCount_);
 }
 
 std::unique_ptr<Mesh> Mesh::create() {

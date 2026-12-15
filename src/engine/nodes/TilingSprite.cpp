@@ -164,8 +164,9 @@ void TilingSprite::draw(Graphics *gfx) {
 
     gfx->setTransform(posTransform);
     gfx->setBlendMode(BlendMode::Normal);
+    gfx->setDrawColor(getRenderColor());
 
-    gfx->drawSprite(texture_, texTransform, renderColor_, wrapParameters_);
+    gfx->drawSprite(texture_, texTransform, wrapParameters_);
 }
 
 bool TilingSprite::init() {

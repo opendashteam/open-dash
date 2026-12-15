@@ -87,11 +87,12 @@ void CircleWave::draw(Graphics *gfx) {
 
     gfx->setTransform(finalTransform);
     gfx->setBlendMode(blending_ ? BlendMode::Additive : BlendMode::Normal);
+    gfx->setDrawColor(getRenderColor());
 
     if (circleMode_ == CircleMode::Outline)
-        gfx->drawOutlineCircle(getRenderColor(), getLODForRadius(radius_), lineWidth_);
+        gfx->drawOutlineCircle(getLODForRadius(radius_), lineWidth_);
     else
-        gfx->drawFilledCircle(getRenderColor(), getLODForRadius(radius_));
+        gfx->drawFilledCircle(getLODForRadius(radius_));
 }
 
 }

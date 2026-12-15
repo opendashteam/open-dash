@@ -23,24 +23,13 @@ public:
 
     void setSprite(
         u32 index,
-        const glm::mat3& textureTransform,
-        const Color4F& color = {1, 1, 1, 1}
+        const glm::mat3& textureTransform
     );
 
-    void setSpriteFrame(
-        u32 index,
-        SpriteFrame* spriteFrame,
-        const Color4F& color = {1, 1, 1, 1}
-    );
+    void setSpriteFrame(u32 index, SpriteFrame* spriteFrame);
+    void setSpriteFrame(u32 index, SpriteFrame* spriteFrame, const glm::vec2& position);
 
-    void setSpriteFrame(
-        u32 index,
-        SpriteFrame* spriteFrame,
-        const Color4F& color = {1, 1, 1, 1},
-        const glm::vec2& position = {0, 0}
-    );
-
-    void draw(Texture* texture, const Color4F& globalColor = { 1, 1, 1, 1 });
+    void draw(Texture* texture);
 
     static std::unique_ptr<SpriteBatch> create();
 

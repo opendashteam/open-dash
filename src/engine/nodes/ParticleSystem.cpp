@@ -182,16 +182,18 @@ void ParticleSystem::draw(Graphics* gfx) {
             transform = glm::scale(transform, glm::vec3(size, 0.0f));
 
             gfx->setTransform(transform);
+            gfx->setDrawColor(particle->color);
 
-            spriteBatch_->setSprite(i, glm::mat3(1.0f), particle->color);
+            spriteBatch_->setSprite(i, glm::mat3(1.0f));
         }
         spriteBatchDirty_ = false;
     }
 
     gfx->setTransform(getWorldTransform());
     gfx->setBlendMode(additiveBlending ? BlendMode::Additive : BlendMode::Normal);
+    gfx->setDrawColor({1, 1, 1, 1});
 
-    spriteBatch_->draw(texture_, {1, 1, 1, 1});
+    spriteBatch_->draw(texture_);
 }
 
 void ParticleSystem::stop() {

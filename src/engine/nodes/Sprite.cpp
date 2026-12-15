@@ -90,8 +90,9 @@ void Sprite::draw(Graphics* gfx) {
 
     gfx->setTransform(positionTransform);
     gfx->setBlendMode(blendMode_);
+    gfx->setDrawColor(getRenderColor());
 
-    gfx->drawSprite(texture, textureTransform, renderColor_, sharedSpriteWrapParameters);
+    gfx->drawSprite(texture, textureTransform, sharedSpriteWrapParameters);
 }
 
 bool Sprite::init() {

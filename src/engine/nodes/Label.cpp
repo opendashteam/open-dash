@@ -46,8 +46,9 @@ void Label::draw(Graphics* gfx) {
         generateBatch();
 
     gfx->setTransform(getWorldTransform());
+    gfx->setDrawColor(renderColor_);
 
-    batch_->draw(font_->getTexture(), renderColor_);
+    batch_->draw(font_->getTexture());
 }
 
 bool Label::init(std::string_view text, BMFont* font) {

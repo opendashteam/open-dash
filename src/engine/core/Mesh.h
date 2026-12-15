@@ -37,9 +37,9 @@ public:
 
     void flushRange(u32 index, u32 count);
 
-    void drawSolid(const Color4F& globalColor = {1, 1, 1, 1}) const;
+    void drawSolid() const;
 
-    void drawTextured(Texture* texture, const Color4F& globalColor = {1, 1, 1, 1}) const;
+    void drawTextured(Texture* texture) const;
 
 public:
     static std::unique_ptr<Mesh> create();

@@ -9,8 +9,9 @@ void SpritePanel::draw(Graphics* gfx) {
         generateBatch();
 
     gfx->setTransform(getWorldTransform());
+    gfx->setDrawColor(getRenderColor());
 
-    batch_->draw(texture_, getRenderColor());
+    batch_->draw(texture_);
 }
 
 void SpritePanel::setContentSize(const Size& size) {

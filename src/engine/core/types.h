@@ -92,7 +92,10 @@ struct Color4B {
     bool operator==(const Color4B& other) const = default;
 };
 struct Color4F {
-    float r, g, b, a;
+    float r = 1.0f;
+    float g = 1.0f;
+    float b = 1.0f;
+    float a = 1.0f;
 
     bool operator==(const Color4F& other) const = default;
 
