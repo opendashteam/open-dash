@@ -4,7 +4,7 @@
 #include "engine/AssetManager.h"
 
 using namespace opendash::engine;
-using namespace opendash::engine::platform;
+using namespace opendash::platform;
 
 namespace opendash::platform::gpu {
 

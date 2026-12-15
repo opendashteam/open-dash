@@ -8,6 +8,7 @@ namespace opendash::platform
 
 // This is implemented in sdl/Window.cpp
 bool windowHandleEvent(const SDL_Event& event);
+
 };
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char** argv) {

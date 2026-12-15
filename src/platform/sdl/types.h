@@ -4,7 +4,7 @@
 #include "engine/core/types.h"
 #include "../Window.h"
 
-namespace opendash::engine::platform {
+namespace opendash::platform {
 
 #define std140_vec2 alignas(8)  glm::vec2
 #define std140_vec3 alignas(16) glm::vec3
@@ -71,35 +71,35 @@ struct SpriteQuadVertex {
 };
 
 using SpriteQuadVertexSet = SpriteQuadVertex[4];
-using SpriteQuadIndexSet  = u32[6];
+using SpriteQuadIndexSet  = engine::u32[6];
 
 enum class SpriteBatchDirtyType { None, Set, Range };
 
 #define DIRTY_SPRITE_SET_MAX_SIZE 8
 
 struct SpriteBatchContainer {
-    u32 capacity = 0;
+    engine::u32 capacity = 0;
     SpriteQuadVertexSet* vertexBufferMapped = nullptr;
     SDL_GPUTransferBuffer* vertexUploadBuffer = nullptr;
     SDL_GPUBuffer* vertexBuffer = nullptr;
     SDL_GPUBuffer* indexBuffer = nullptr;
 
     SpriteBatchDirtyType dirtyType = SpriteBatchDirtyType::None;
-    std::set<u32> dirtySpriteSet;
-    u32 dirtySpriteRangeStart;
-    u32 dirtySpriteRangeEnd;
+    std::set<engine::u32> dirtySpriteSet;
+    engine::u32 dirtySpriteRangeStart;
+    engine::u32 dirtySpriteRangeEnd;
 };
 
 struct TextureContainer {
     SDL_GPUTexture* texture;
-    u32 width, height;
+    engine::u32 width, height;
 };
 
 struct MeshContainer {
     SDL_GPUTransferBuffer* uploadBuffer = nullptr;
     SDL_GPUBuffer* vertexBuffer = nullptr;
     void* mappedData = nullptr;
-    u32 vertexCapacity = 0;
+    engine::u32 vertexCapacity = 0;
 };
 
 struct MeshUBO {
@@ -107,9 +107,9 @@ struct MeshUBO {
     std140_vec4 color;
 };
 
-static TextureWrapParameters spriteBatchWrapParams = {
-    WrapMode::Clamp,
-    WrapMode::Clamp
+static engine::TextureWrapParameters spriteBatchWrapParams = {
+    engine::WrapMode::Clamp,
+    engine::WrapMode::Clamp
 };
 
 struct SpriteBatchPropertiesUBO {
@@ -127,6 +127,12 @@ struct SpritePropertiesUBO {
     std140_mat4 positionTransform;
     std140_mat3 textureTransform;
     std140_vec4 color;
+};
+
+struct OutlineMeshBuffers {
+    SDL_GPUBuffer* vertexBuffer;
+    SDL_GPUBuffer* indexBuffer;
+    engine::u32 indexCount;
 };
 
 };

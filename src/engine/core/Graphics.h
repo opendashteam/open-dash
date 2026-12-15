@@ -34,44 +34,24 @@ public:
     virtual InternalTexture textureCreate(u32 width, u32 height, TextureFormat format, void* data) = 0;
     virtual void textureDestroy(InternalTexture texture) = 0;
 
+    // SPRITE BATCH //
     virtual InternalSpriteBatch spriteBatchCreate() = 0;
     virtual void spriteBatchResize(InternalSpriteBatch batch, u32 spriteCount) = 0;
-    virtual void spriteBatchSetSprite(
-        InternalSpriteBatch batch,
-        u32 spriteIndex,
-        const glm::mat3& textureTransform
-    ) = 0;
+    virtual void spriteBatchSetSprite(InternalSpriteBatch batch, u32 spriteIndex, const glm::mat3& textureTransform) = 0;
     virtual void spriteBatchDestroy(InternalSpriteBatch batch) = 0;
+    virtual void drawSpriteBatch(InternalSpriteBatch raw, InternalTexture rawTexture, u32 count) = 0;
 
-    virtual void drawSpriteBatch(
-        InternalSpriteBatch raw,
-        InternalTexture rawTexture,
-        u32 count
-    ) = 0;
-
+    // MESH //
     virtual InternalMesh meshCreate() = 0;
     virtual void meshResize(InternalMesh mesh, u32 vertexCount) = 0;
     virtual MeshVertex* meshGetBuffer(InternalMesh mesh) = 0;
     virtual void meshFlushBufferRange(InternalMesh mesh, u32 firstVertex, u32 vertexCount) = 0;
     virtual void meshDestroy(InternalMesh mesh) = 0;
+    virtual void drawMesh(InternalMesh mesh, InternalTexture rawTexture, u32 vertexCount) = 0;
 
-    virtual void drawMesh(
-        InternalMesh mesh,
-        InternalTexture rawTexture,
-        u32 vertexCount
-    ) = 0;
+    virtual void drawSprite(InternalTexture texture, const glm::mat3& textureTransform, const engine::TextureWrapParameters& wrapParams) = 0;
 
-    virtual void drawSprite(
-        InternalTexture texture,
-        const glm::mat3& textureTransform,
-        const engine::TextureWrapParameters& wrapParams
-    ) = 0;
-
-    inline void drawSprite(
-        Texture* texture,
-        const glm::mat3& textureTransform,
-        const engine::TextureWrapParameters& wrapParams
-    ) {
+    inline void drawSprite(Texture* texture, const glm::mat3& textureTransform, const engine::TextureWrapParameters& wrapParams) {
         drawSprite(texture->getInternalObject(), textureTransform, wrapParams);
     }
 

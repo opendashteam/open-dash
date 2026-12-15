@@ -1,8 +1,6 @@
-if(
-    TARGET_PLATFORM STREQUAL "WINDOWS" OR
-    TARGET_PLATFORM STREQUAL "LINUX" OR
-    TARGET_PLATFORM STREQUAL "MAC"
-)
+set(SDL_PLATFORMS WINDOWS LINUX MAC)
+
+if(TARGET_PLATFORM IN_LIST SDL_PLATFORMS)
     FetchContent_Declare(
         SDL3
         GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
@@ -17,11 +15,8 @@ if(
     )
     FetchContent_MakeAvailable(SDL3_mixer)
 
-    set(OPENDASH_PLATFORM_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/sdl/main.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/sdl/Window.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/sdl/SDLGPUGraphics.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/sdl/gpu.cpp"
+    file(GLOB_RECURSE OPENDASH_PLATFORM_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/sdl/*.cpp"
     )
 
     set(OPENDASH_PLATFORM_LIBRARIES

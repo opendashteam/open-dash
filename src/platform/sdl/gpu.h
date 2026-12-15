@@ -21,15 +21,11 @@ namespace opendash::platform::gpu {
         GraphicsLibrary library
     );
 
-    // DRAW HELPERS //
-
-    void draw(int count);
-    
     // SHADER HELPERS //
 
     SDL_GPUShader* loadShader(const std::string& path, SDL_GPUShaderStage stage, engine::u32 numSamplers, engine::u32 numUniformBuffers);
 
-    engine::platform::Pipelines createPipelines(const engine::platform::PipelineOptions& options);
+    Pipelines createPipelines(const PipelineOptions& options);
 
     bool hasFailedLoadingShaders();
     bool hasFailedLoadingPipelines();

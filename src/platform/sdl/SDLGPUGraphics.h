@@ -16,12 +16,6 @@
 namespace opendash::platform
 {
 
-struct OutlineMeshBuffers {
-    SDL_GPUBuffer* vertexBuffer;
-    SDL_GPUBuffer* indexBuffer;
-    engine::u32 indexCount;
-};
-
 class SDLGPUGraphics : public engine::Graphics
 {
 public:
@@ -31,29 +25,20 @@ public:
     void finishDraw() override;
     
     // GLOBAL STATE //
-    void setBlendMode(const engine::BlendMode& blendMode) override;
-    void setTransform(const glm::mat4& transform) override;
-    void setDrawColor(const engine::Color4F& drawColor) override;
-    void setLineWidth(engine::u32 lineWidth) override;
+    void setBlendMode(const engine::BlendMode& blendMode) override { activeBlendMode_ = blendMode; };
+    void setTransform(const glm::mat4& transform) override { activeTransform_ = transform; };
+    void setDrawColor(const engine::Color4F& drawColor) override { activeDrawColor_ = drawColor; };
+    void setLineWidth(engine::u32 lineWidth) override { activeLineWidth_ = lineWidth; };
 
     void setViewProjectionMatrix(const glm::mat4& viewProjection) override;
 
-    engine::InternalTexture textureCreate(
-        engine::u32 width,
-        engine::u32 height,
-        TextureFormat format,
-        void* data
-    ) override;
+    engine::InternalTexture textureCreate(engine::u32 width, engine::u32 height, TextureFormat format, void* data) override;
 
     void textureDestroy(engine::InternalTexture texture) override;
 
     engine::InternalSpriteBatch spriteBatchCreate() override;
     void spriteBatchResize(engine::InternalSpriteBatch batch, engine::u32 spriteCount) override;
-    void spriteBatchSetSprite(
-        engine::InternalSpriteBatch batch,
-        engine::u32 spriteIndex,
-        const glm::mat3& textureTransform
-    ) override;
+    void spriteBatchSetSprite(engine::InternalSpriteBatch batch, engine::u32 spriteIndex, const glm::mat3& textureTransform) override;
     void spriteBatchDestroy(engine::InternalSpriteBatch batch) override;
 
     engine::InternalMesh meshCreate() override;
@@ -62,23 +47,10 @@ public:
     void meshFlushBufferRange(engine::InternalMesh mesh, engine::u32 firstVertex, engine::u32 vertexCount) override;
     void meshDestroy(engine::InternalMesh mesh) override;
 
-    void drawMesh(
-        engine::InternalMesh mesh,
-        engine::InternalTexture rawTexture,
-        engine::u32 vertexCount
-    ) override;
+    void drawMesh(engine::InternalMesh mesh, engine::InternalTexture rawTexture, engine::u32 vertexCount) override;
 
-    void drawSprite(
-        engine::InternalTexture texture,
-        const glm::mat3& textureTransform,
-        const engine::TextureWrapParameters& wrapParams
-    ) override;
-
-    void drawSpriteBatch(
-        engine::InternalSpriteBatch raw,
-        engine::InternalTexture rawTexture,
-        engine::u32 count
-    ) override;
+    void drawSprite(engine::InternalTexture texture, const glm::mat3& textureTransform, const engine::TextureWrapParameters& wrapParams) override;
+    void drawSpriteBatch(engine::InternalSpriteBatch raw, engine::InternalTexture rawTexture, engine::u32 count) override;
 
     void drawFilledCircle(engine::u32 segments) override;
     void drawOutlineCircle(engine::u32 segments) override;
@@ -91,7 +63,36 @@ private:
 
     bool setupPipelines();
 
+    // MESH & GEOMETRY HELPERS //
+
     OutlineMeshBuffers createOutlineCircleBuffers(engine::u32 segments);
+    OutlineMeshBuffers getOrCreateOutlineCircleBuffers(engine::u32 segments);
+    SDL_GPUBuffer* getOrCreateFilledCircleBuffer(engine::u32 segments);
+
+    // DRAW HELPERS //
+
+    void draw(engine::u32 vertices)        { SDL_DrawGPUPrimitives(renderPass_, vertices, 1, 0, 0); }
+    void drawIndexed(engine::u32 indices) { SDL_DrawGPUIndexedPrimitives(renderPass_, indices, 1, 0, 0, 0); }
+
+    // SETTERS //
+
+    void setPipeline(SDL_GPUGraphicsPipeline* pipeline) { SDL_BindGPUGraphicsPipeline(renderPass_, pipeline); }
+    void setIndexBuffer(SDL_GPUBuffer* indexBuffer) {
+        SDL_GPUBufferBinding indexBinding{};
+        indexBinding.buffer = indexBuffer;
+
+        SDL_BindGPUIndexBuffer(renderPass_, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+    }
+    void setVertexBuffer(SDL_GPUBuffer* vertexBuffer) {
+        SDL_GPUBufferBinding vertexBinding{};
+        vertexBinding.buffer = vertexBuffer;
+
+        SDL_BindGPUVertexBuffers(renderPass_, 0, &vertexBinding, 1);
+    }
+    template<class T>
+    void pushUniform(engine::u32 slotIndex, const T& v) {
+        SDL_PushGPUVertexUniformData(commandBuffer_, slotIndex, &v, sizeof(T));
+    }
 
 private:
     GraphicsLibrary graphicsLibrary_;
@@ -108,13 +109,12 @@ private:
     SDL_GPURenderPass* renderPass_ = nullptr;
 
     // PIPELINES //
-    engine::platform::Pipelines defaultSpritePipeline_;
-    engine::platform::Pipelines spriteBatchPipeline_;
-    engine::platform::Pipelines circlePipeline_;
-    engine::platform::Pipelines outlineCirclePipeline_;
-
-    engine::platform::Pipelines solidMeshPipeline_;
-    engine::platform::Pipelines textureMeshPipeline_;
+    Pipelines defaultSpritePipeline_;
+    Pipelines spriteBatchPipeline_;
+    Pipelines circlePipeline_;
+    Pipelines outlineCirclePipeline_;
+    Pipelines solidMeshPipeline_;
+    Pipelines textureMeshPipeline_;
 
     // CACHE //
     std::unordered_map<engine::u32, SDL_GPUBuffer*>  circleBuffers_; // segment count, buffer
