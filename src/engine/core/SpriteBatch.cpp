@@ -61,12 +61,12 @@ void SpriteBatch::setSpriteFrame(
     // setSpriteFrame(index, spriteFrame, color); // TODO FIXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 }
 
-void SpriteBatch::draw(Texture* texture, const Color4F& color, bool blending) {
+void SpriteBatch::draw(Texture* texture, const Color4F& color) {
     if (size_ == 0)
         return;
 
     Graphics* gfx = platform::Window::getGraphics();
-    gfx->drawSpriteBatch(internal_, texture->getInternalObject(), color, blending, size_);
+    gfx->drawSpriteBatch(internal_, texture->getInternalObject(), color, size_);
 }
 
 std::unique_ptr<SpriteBatch> SpriteBatch::create() {

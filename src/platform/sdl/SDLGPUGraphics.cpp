@@ -4,7 +4,7 @@
 #include <set>
 #include "../../../assets/shaders/common.h"
 #include "../../engine/AssetManager.h"
-#include "../../engine/utilities/math_utils.h"
+#include "../../engine/utilities/MathUtils.h"
 #include "../../engine/core/Director.h"
 
 using namespace opendash::engine;
@@ -385,8 +385,7 @@ void SDLGPUGraphics::drawMesh(
     InternalMesh rawMesh,
     const engine::Color4F& globalColor,
     InternalTexture rawTexture,
-    u32 vertexCount,
-    bool blending
+    u32 vertexCount
 ) {
     auto mesh = (MeshContainer*)rawMesh;
     if (!mesh->vertexBuffer || vertexCount == 0)
@@ -399,10 +398,10 @@ void SDLGPUGraphics::drawMesh(
 
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_MESH_UBO, &ubo, sizeof(ubo));
     if (rawTexture == nullptr)
-        SDL_BindGPUGraphicsPipeline(renderPass_, solidMeshPipeline_.get(blending ? engine::BlendMode::Additive : engine::BlendMode::Normal));
+        SDL_BindGPUGraphicsPipeline(renderPass_, solidMeshPipeline_.get(activeBlendMode_));
     else {
         auto texture = (TextureContainer*)rawTexture;
-        SDL_BindGPUGraphicsPipeline(renderPass_, textureMeshPipeline_.get(blending ? engine::BlendMode::Additive : engine::BlendMode::Normal));
+        SDL_BindGPUGraphicsPipeline(renderPass_, textureMeshPipeline_.get(activeBlendMode_));
 
         SDL_GPUTextureSamplerBinding textureBinding{};
         textureBinding.texture = texture->texture;
@@ -428,7 +427,6 @@ void SDLGPUGraphics::drawSpriteBatch(
     InternalSpriteBatch raw,
     InternalTexture rawTexture,
     const engine::Color4F& globalColor,
-    bool blending,
     u32 count
 ) {
     auto batch = (SpriteBatchContainer*)raw;
@@ -461,7 +459,7 @@ void SDLGPUGraphics::drawSpriteBatch(
 
     auto texture = (TextureContainer*)rawTexture;
 
-    SDL_BindGPUGraphicsPipeline(renderPass_, spriteBatchPipeline_.get(blending ? engine::BlendMode::Additive : engine::BlendMode::Normal));
+    SDL_BindGPUGraphicsPipeline(renderPass_, spriteBatchPipeline_.get(activeBlendMode_));
 
     SDL_GPUBufferBinding vertexBinding{};
     vertexBinding.buffer = batch->vertexBuffer;
@@ -541,7 +539,7 @@ void SDLGPUGraphics::drawFilledCircle(const Color4F &color, u32 segments)
     SDL_DrawGPUPrimitives(renderPass_, segments, 1, 0, 0);
 }
 
-void SDLGPUGraphics::drawOutlineCircle(const engine::Color4F &color, engine::u32 segments, engine::u32 lineWidthPx, bool blending) {
+void SDLGPUGraphics::drawOutlineCircle(const engine::Color4F &color, engine::u32 segments, engine::u32 lineWidthPx) {
     assert(commandBuffer_ && Director::get() != nullptr);
 
     // Cache buffer per segment count lazily
@@ -558,7 +556,7 @@ void SDLGPUGraphics::drawOutlineCircle(const engine::Color4F &color, engine::u32
 
     OutlineCircleUBO ubo{ activeTransform_, Color4F::toVector(color), lineWidthPhysicalPixels };
 
-    SDL_BindGPUGraphicsPipeline(renderPass_, outlineCirclePipeline_.get(blending ? engine::BlendMode::Additive : engine::BlendMode::Normal));
+    SDL_BindGPUGraphicsPipeline(renderPass_, outlineCirclePipeline_.get(activeBlendMode_));
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_OUTLINE_CIRCLE_UBO, &ubo, sizeof(ubo));
 
     SDL_GPUBufferBinding indexBinding{};
@@ -584,8 +582,7 @@ void SDLGPUGraphics::drawSprite(
     InternalTexture raw,
     const glm::mat3& textureTransform,
     const Color4F& color,
-    const TextureWrapParameters& wrapParams,
-    engine::BlendMode blendMode
+    const TextureWrapParameters& wrapParams
 ) {
     assert(commandBuffer_);
 
@@ -594,7 +591,7 @@ void SDLGPUGraphics::drawSprite(
     SpritePropertiesUBO ubo = { activeTransform_, textureTransform, Color4F::toVector(color) };
 
     SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_SPRITE_PROPERTIES, &ubo, sizeof(ubo));
-    SDL_BindGPUGraphicsPipeline(renderPass_, defaultSpritePipeline_.get(blendMode));
+    SDL_BindGPUGraphicsPipeline(renderPass_, defaultSpritePipeline_.get(activeBlendMode_));
 
     SDL_GPUBufferBinding vertexBinding{};
     vertexBinding.buffer = quadVertexBuffer_;

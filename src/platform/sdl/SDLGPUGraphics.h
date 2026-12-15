@@ -65,23 +65,20 @@ public:
         engine::InternalMesh mesh,
         const engine::Color4F& globalColor,
         engine::InternalTexture rawTexture,
-        engine::u32 vertexCount,
-        bool blending
+        engine::u32 vertexCount
     ) override;
 
     void drawSprite(
         engine::InternalTexture texture,
         const glm::mat3& textureTransform,
         const engine::Color4F& color,
-        const engine::TextureWrapParameters& wrapParams,
-        engine::BlendMode blendMode
+        const engine::TextureWrapParameters& wrapParams
     ) override;
 
     void drawSpriteBatch(
         engine::InternalSpriteBatch raw,
         engine::InternalTexture rawTexture,
         const engine::Color4F& globalColor,
-        bool blending,
         engine::u32 count
     ) override;
 
@@ -93,8 +90,7 @@ public:
     void drawOutlineCircle(
         const engine::Color4F& color,
         engine::u32 segments,
-        engine::u32 lineWidthPx,
-        bool blending
+        engine::u32 lineWidthPx
     ) override;
 
 public:

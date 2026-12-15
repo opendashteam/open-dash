@@ -189,8 +189,9 @@ void ParticleSystem::draw(Graphics* gfx) {
     }
 
     gfx->setTransform(getWorldTransform());
+    gfx->setBlendMode(additiveBlending ? BlendMode::Additive : BlendMode::Normal);
 
-    spriteBatch_->draw(texture_, {1, 1, 1, 1}, additiveBlending);
+    spriteBatch_->draw(texture_, {1, 1, 1, 1});
 }
 
 void ParticleSystem::stop() {

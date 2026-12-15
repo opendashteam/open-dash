@@ -46,7 +46,6 @@ public:
         InternalSpriteBatch raw,
         InternalTexture rawTexture,
         const Color4F& globalColor,
-        bool blending,
         u32 count
     ) = 0;
 
@@ -60,26 +59,23 @@ public:
         InternalMesh mesh,
         const Color4F& globalColor,
         InternalTexture rawTexture,
-        u32 vertexCount,
-        bool blending
+        u32 vertexCount
     ) = 0;
 
     virtual void drawSprite(
         InternalTexture texture,
         const glm::mat3& textureTransform,
         const Color4F& color,
-        const engine::TextureWrapParameters& wrapParams,
-        engine::BlendMode blendMode
+        const engine::TextureWrapParameters& wrapParams
     ) = 0;
 
     inline void drawSprite(
         Texture* texture,
         const glm::mat3& textureTransform,
         const Color4F& color,
-        const engine::TextureWrapParameters& wrapParams,
-        engine::BlendMode blendMode
+        const engine::TextureWrapParameters& wrapParams
     ) {
-        drawSprite(texture->getInternalObject(), textureTransform, color, wrapParams, blendMode);
+        drawSprite(texture->getInternalObject(), textureTransform, color, wrapParams);
     }
 
     virtual void drawFilledCircle(
@@ -90,8 +86,7 @@ public:
     virtual void drawOutlineCircle(
         const engine::Color4F& color,
         engine::u32 segments,
-        engine::u32 lineWidthPx,
-        bool blending
+        engine::u32 lineWidthPx
     ) = 0;
 
 public:

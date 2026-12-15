@@ -98,10 +98,12 @@ void DrawNode::draw(Graphics* gfx) {
 
     gfx->setTransform(getWorldTransform());
     
+    gfx->setBlendMode(additiveBlending_ ? BlendMode::Additive : BlendMode::Normal);
+
     if (texture_)
-        mesh_->drawTextured(texture_, {1, 1, 1, 1}, additiveBlending_);
+        mesh_->drawTextured(texture_, {1, 1, 1, 1});
     else
-        mesh_->drawSolid({1, 1, 1, 1}, additiveBlending_);
+        mesh_->drawSolid({1, 1, 1, 1});
 }
 
 bool DrawNode::init() {

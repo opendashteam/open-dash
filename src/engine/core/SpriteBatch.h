@@ -40,7 +40,7 @@ public:
         const glm::vec2& position = {0, 0}
     );
 
-    void draw(Texture* texture, const Color4F& globalColor = { 1, 1, 1, 1 }, bool blending = false);
+    void draw(Texture* texture, const Color4F& globalColor = { 1, 1, 1, 1 });
 
     static std::unique_ptr<SpriteBatch> create();
 
