@@ -30,11 +30,7 @@ void CircleWave::follow(Node *followTarget) {
     followTarget_ = followTarget;
 }
 
-void CircleWave::setOpacityMod(float opacityMod) {
-    opacityMod_ = opacityMod;
-}
-
-bool CircleWave::init(const CircleWavePreset &preset) {
+bool CircleWave::init(const CircleWavePreset& preset) {
     if (!ColorNode::init()) {
         return false;
     }
@@ -43,6 +39,7 @@ bool CircleWave::init(const CircleWavePreset &preset) {
     blending_ = preset.blending;
     lineWidth_ = preset.lineWidth;
     circleMode_ = preset.circleMode;
+    opacityMod_ = preset.opacityMod;
     setColor(preset.color);
 
     if (followTarget_) {
@@ -88,10 +85,13 @@ void CircleWave::draw(Graphics *gfx) {
     glm::mat4 radiusScale = glm::scale(glm::mat4(1.0f), glm::vec3(radius_, radius_, 1.0f));
     glm::mat4 finalTransform = transform * radiusScale;
 
+    gfx->setTransform(finalTransform);
+    gfx->setBlendMode(blending_ ? BlendMode::Additive : BlendMode::Normal);
+
     if (circleMode_ == CircleMode::Outline)
-        gfx->drawOutlineCircle(finalTransform, getRenderColor(), getLODForRadius(radius_), lineWidth_, blending_);
+        gfx->drawOutlineCircle(getRenderColor(), getLODForRadius(radius_), lineWidth_, blending_);
     else
-        gfx->drawFilledCircle(finalTransform, getRenderColor(), getLODForRadius(radius_), blending_);
+        gfx->drawFilledCircle(getRenderColor(), getLODForRadius(radius_));
 }
 
 }

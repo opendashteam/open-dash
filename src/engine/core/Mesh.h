@@ -38,13 +38,11 @@ public:
     void flushRange(u32 index, u32 count);
 
     void drawSolid(
-        const glm::mat4& positionTransform,
         const Color4F& globalColor = {1, 1, 1, 1},
         bool blending = false
     ) const;
 
     void drawTextured(
-        const glm::mat4& positionTransform,
         Texture* texture,
         const Color4F& globalColor = {1, 1, 1, 1},
         bool blending = false

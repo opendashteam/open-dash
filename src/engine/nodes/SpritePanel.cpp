@@ -8,7 +8,9 @@ void SpritePanel::draw(Graphics* gfx) {
     if (isBatchDirty_)
         generateBatch();
 
-    batch_->draw(texture_, getWorldTransform(), getRenderColor());
+    gfx->setTransform(getWorldTransform());
+
+    batch_->draw(texture_, getRenderColor());
 }
 
 void SpritePanel::setContentSize(const Size& size) {
@@ -108,7 +110,9 @@ void SpritePanel::generateBatch() {
             posTransform = glm::translate(posTransform, glm::vec3(posOffset.toGLM(), 0.0f));
             posTransform = glm::scale(posTransform, glm::vec3(posSize.toGLM(), 0.0f));
 
-            batch_->setSprite(y * 3 + x, posTransform, texTransform);
+            Graphics::get()->setTransform(posTransform);
+
+            batch_->setSprite(y * 3 + x, texTransform);
         }
     }
 

@@ -28,25 +28,23 @@ void SpriteBatch::resize(u32 newSize) {
 
 void SpriteBatch::setSprite(
     u32 index,
-    const glm::mat4& positionTransform,
     const glm::mat3& textureTransform,
     const Color4F& color
 ) {
     assert(index < size_);
 
     Graphics* gfx = platform::Window::getGraphics();
-    gfx->spriteBatchSetSprite(internal_, index, positionTransform, textureTransform, color);
+    gfx->spriteBatchSetSprite(internal_, index, textureTransform, color);
 }
 
 void SpriteBatch::setSpriteFrame(
     u32 index,
     SpriteFrame* spriteFrame,
-    const glm::mat4& positionTransform,
     const Color4F& color
 ) {
     setSprite(
         index,
-        positionTransform * spriteFrame->getPositionTransform(),
+        // positionTransform * spriteFrame->getPositionTransform(), // FIXME
         spriteFrame->getTextureTransform(),
         color
     );
@@ -58,17 +56,17 @@ void SpriteBatch::setSpriteFrame(
     const Color4F& color,
     const glm::vec2& position
 ) {
-    glm::mat4 transform(1.0f);
-    transform = glm::translate(transform, glm::vec3(position, 0.0f));
-    setSpriteFrame(index, spriteFrame, transform, color);
+    // glm::mat4 transform(1.0f);
+    // transform = glm::translate(transform, glm::vec3(position, 0.0f));
+    // setSpriteFrame(index, spriteFrame, color); // TODO FIXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 }
 
-void SpriteBatch::draw(Texture* texture, const glm::mat4& transform, const Color4F& color, bool blending) {
+void SpriteBatch::draw(Texture* texture, const Color4F& color, bool blending) {
     if (size_ == 0)
         return;
 
     Graphics* gfx = platform::Window::getGraphics();
-    gfx->drawSpriteBatch(internal_, texture->getInternalObject(), transform, color, blending, size_);
+    gfx->drawSpriteBatch(internal_, texture->getInternalObject(), color, blending, size_);
 }
 
 std::unique_ptr<SpriteBatch> SpriteBatch::create() {

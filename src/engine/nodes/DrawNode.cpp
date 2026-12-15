@@ -93,13 +93,15 @@ void DrawNode::drawPolygon(
     markRangeDirty(prevVertexCount, vertexCount);
 }
 
-void DrawNode::draw(Graphics* _) {
+void DrawNode::draw(Graphics* gfx) {
     flushChanges();
+
+    gfx->setTransform(getWorldTransform());
     
     if (texture_)
-        mesh_->drawTextured(getWorldTransform(), texture_, {1, 1, 1, 1}, additiveBlending_);
+        mesh_->drawTextured(texture_, {1, 1, 1, 1}, additiveBlending_);
     else
-        mesh_->drawSolid(getWorldTransform(), {1, 1, 1, 1}, additiveBlending_);
+        mesh_->drawSolid({1, 1, 1, 1}, additiveBlending_);
 }
 
 bool DrawNode::init() {

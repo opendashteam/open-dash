@@ -25,21 +25,19 @@ void Mesh::flushRange(u32 index, u32 count) {
 }
 
 void Mesh::drawSolid(
-    const glm::mat4& positionTransform,
     const Color4F& globalColor,
     bool blending
 ) const {
-    Graphics::get()->drawMesh(internal_, positionTransform, globalColor, nullptr, vertexCount_, blending);
+    Graphics::get()->drawMesh(internal_, globalColor, nullptr, vertexCount_, blending);
 }
 
 void Mesh::drawTextured(
-    const glm::mat4& positionTransform,
     Texture* texture,
     const Color4F& globalColor,
     bool blending
 ) const {
     assert(texture);
-    Graphics::get()->drawMesh(internal_, positionTransform, globalColor, texture->getInternalObject(), vertexCount_, blending);
+    Graphics::get()->drawMesh(internal_, globalColor, texture->getInternalObject(), vertexCount_, blending);
 }
 
 std::unique_ptr<Mesh> Mesh::create() {

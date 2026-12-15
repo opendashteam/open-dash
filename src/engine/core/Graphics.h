@@ -20,8 +20,11 @@ public:
     };
     
     virtual bool beginDraw() = 0;
-
     virtual void finishDraw() = 0;
+
+    // GLOBAL STATE //
+    virtual void setBlendMode(const BlendMode& blendMode) = 0;
+    virtual void setTransform(const glm::mat4& transform) = 0;
 
     // Should only be called between beginDraw() and finishDraw()
     virtual void setViewProjectionMatrix(const glm::mat4& viewProjection) = 0;
@@ -34,7 +37,6 @@ public:
     virtual void spriteBatchSetSprite(
         InternalSpriteBatch batch,
         u32 spriteIndex,
-        const glm::mat4& positionTransform,
         const glm::mat3& textureTransform,
         const Color4F& color
     ) = 0;
@@ -43,7 +45,6 @@ public:
     virtual void drawSpriteBatch(
         InternalSpriteBatch raw,
         InternalTexture rawTexture,
-        const glm::mat4& positionTransform,
         const Color4F& globalColor,
         bool blending,
         u32 count
@@ -57,7 +58,6 @@ public:
 
     virtual void drawMesh(
         InternalMesh mesh,
-        const glm::mat4& positionTransform,
         const Color4F& globalColor,
         InternalTexture rawTexture,
         u32 vertexCount,
@@ -66,7 +66,6 @@ public:
 
     virtual void drawSprite(
         InternalTexture texture,
-        const glm::mat4& positionTransform,
         const glm::mat3& textureTransform,
         const Color4F& color,
         const engine::TextureWrapParameters& wrapParams,
@@ -75,24 +74,20 @@ public:
 
     inline void drawSprite(
         Texture* texture,
-        const glm::mat4& positionTransform,
         const glm::mat3& textureTransform,
         const Color4F& color,
         const engine::TextureWrapParameters& wrapParams,
         engine::BlendMode blendMode
     ) {
-        drawSprite(texture->getInternalObject(), positionTransform, textureTransform, color, wrapParams, blendMode);
+        drawSprite(texture->getInternalObject(), textureTransform, color, wrapParams, blendMode);
     }
 
     virtual void drawFilledCircle(
-        const glm::mat4& positionTransform,
         const engine::Color4F& color,
-        engine::u32 segments,
-        bool blending
+        engine::u32 segments
     ) = 0;
 
     virtual void drawOutlineCircle(
-        const glm::mat4& positionTransform,
         const engine::Color4F& color,
         engine::u32 segments,
         engine::u32 lineWidthPx,

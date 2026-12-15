@@ -88,7 +88,9 @@ void Sprite::draw(Graphics* gfx) {
         textureTransform = spriteFrame_->getTextureTransform();
     }
 
-    gfx->drawSprite(texture, positionTransform, textureTransform, renderColor_, sharedSpriteWrapParameters, blendMode_);
+    gfx->setTransform(positionTransform);
+
+    gfx->drawSprite(texture, textureTransform, renderColor_, sharedSpriteWrapParameters, blendMode_);
 }
 
 bool Sprite::init() {

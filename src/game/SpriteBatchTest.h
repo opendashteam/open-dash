@@ -16,8 +16,8 @@ protected:
     virtual void draw(Graphics* gfx) override;
 
 private:
-    std::unique_ptr<SpriteBatch> batch;
-    Texture* texture;
+    std::unique_ptr<SpriteBatch> batch_;
+    Texture* texture_;
 };
 
 }

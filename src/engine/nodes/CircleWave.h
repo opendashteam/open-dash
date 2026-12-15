@@ -24,6 +24,7 @@ struct CircleWavePreset {
     int lineWidth = 2; // Screen pixels, not points
     CircleMode circleMode = CircleMode::Filled;
     Color3B color = Color3B::White;
+    float opacityMod = 1.0f;
 };
 
 class CircleWave : public ColorNode {
@@ -31,7 +32,6 @@ public:
     static std::unique_ptr<CircleWave> create(const CircleWavePreset& preset);
 
     void follow(Node* followTarget);
-    void setOpacityMod(float opacityMod);
 protected:
     bool init(const CircleWavePreset& preset);
     void draw(Graphics* gfx) override;

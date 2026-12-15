@@ -4,6 +4,7 @@
 #include "../Window.h"
 #include "engine/core/types.h"
 #include "gpu.h"
+#include "types.h"
 
 /*
     Because this header file includes SDL, it is important
@@ -26,78 +27,75 @@ class SDLGPUGraphics : public engine::Graphics
 public:
     ~SDLGPUGraphics();
 
-    virtual bool beginDraw();
+    bool beginDraw() override;
+    void finishDraw() override;
+    
+    // GLOBAL STATE //
+    void setBlendMode(const engine::BlendMode& blendMode) override;
+    void setTransform(const glm::mat4& transform) override;
 
-    virtual void finishDraw();
+    void setViewProjectionMatrix(const glm::mat4& viewProjection) override;
 
-    virtual void setViewProjectionMatrix(const glm::mat4& viewProjection);
-
-    virtual engine::InternalTexture textureCreate(
+    engine::InternalTexture textureCreate(
         engine::u32 width,
         engine::u32 height,
         TextureFormat format,
         void* data
-    );
-    virtual void textureDestroy(engine::InternalTexture texture);
+    ) override;
 
-    virtual engine::InternalSpriteBatch spriteBatchCreate();
-    virtual void spriteBatchResize(engine::InternalSpriteBatch batch, engine::u32 spriteCount);
-    virtual void spriteBatchSetSprite(
+    void textureDestroy(engine::InternalTexture texture) override;
+
+    engine::InternalSpriteBatch spriteBatchCreate() override;
+    void spriteBatchResize(engine::InternalSpriteBatch batch, engine::u32 spriteCount) override;
+    void spriteBatchSetSprite(
         engine::InternalSpriteBatch batch,
         engine::u32 spriteIndex,
-        const glm::mat4& positionTransform,
         const glm::mat3& textureTransform,
         const engine::Color4F& color
-    );
-    virtual void spriteBatchDestroy(engine::InternalSpriteBatch batch);
+    ) override;
+    void spriteBatchDestroy(engine::InternalSpriteBatch batch) override;
 
-    virtual engine::InternalMesh meshCreate();
-    virtual void meshResize(engine::InternalMesh mesh, engine::u32 vertexCount);
-    virtual engine::MeshVertex* meshGetBuffer(engine::InternalMesh mesh);
-    virtual void meshFlushBufferRange(engine::InternalMesh mesh, engine::u32 firstVertex, engine::u32 vertexCount);
-    virtual void meshDestroy(engine::InternalMesh mesh);
+    engine::InternalMesh meshCreate() override;
+    void meshResize(engine::InternalMesh mesh, engine::u32 vertexCount) override;
+    engine::MeshVertex* meshGetBuffer(engine::InternalMesh mesh) override;
+    void meshFlushBufferRange(engine::InternalMesh mesh, engine::u32 firstVertex, engine::u32 vertexCount) override;
+    void meshDestroy(engine::InternalMesh mesh) override;
 
-    virtual void drawMesh(
+    void drawMesh(
         engine::InternalMesh mesh,
-        const glm::mat4& positionTransform,
         const engine::Color4F& globalColor,
         engine::InternalTexture rawTexture,
         engine::u32 vertexCount,
         bool blending
-    );
+    ) override;
 
-    virtual void drawSprite(
+    void drawSprite(
         engine::InternalTexture texture,
-        const glm::mat4& positionTransform,
         const glm::mat3& textureTransform,
         const engine::Color4F& color,
         const engine::TextureWrapParameters& wrapParams,
         engine::BlendMode blendMode
-    );
+    ) override;
 
-    virtual void drawSpriteBatch(
+    void drawSpriteBatch(
         engine::InternalSpriteBatch raw,
         engine::InternalTexture rawTexture,
-        const glm::mat4& positionTransform,
         const engine::Color4F& globalColor,
         bool blending,
         engine::u32 count
-    );
+    ) override;
 
-    virtual void drawFilledCircle(
-        const glm::mat4& positionTransform,
+    void drawFilledCircle(
         const engine::Color4F& color,
-        engine::u32 segments,
-        bool blending
-    );
+        engine::u32 segments
+    ) override;
 
-    virtual void drawOutlineCircle(
-        const glm::mat4& positionTransform,
+    void drawOutlineCircle(
         const engine::Color4F& color,
         engine::u32 segments,
         engine::u32 lineWidthPx,
         bool blending
-    );
+    ) override;
 
 public:
     static SDLGPUGraphics* create(SDL_Window* window, GraphicsLibrary library);
@@ -124,17 +122,21 @@ private:
     SDL_GPURenderPass* renderPass_ = nullptr;
 
     // PIPELINES //
-    Pipelines defaultSpritePipeline_;
-    Pipelines spriteBatchPipeline_;
-    Pipelines circlePipeline_;
-    Pipelines outlineCirclePipeline_;
+    engine::platform::Pipelines defaultSpritePipeline_;
+    engine::platform::Pipelines spriteBatchPipeline_;
+    engine::platform::Pipelines circlePipeline_;
+    engine::platform::Pipelines outlineCirclePipeline_;
 
-    Pipelines solidMeshPipeline_;
-    Pipelines textureMeshPipeline_;
+    engine::platform::Pipelines solidMeshPipeline_;
+    engine::platform::Pipelines textureMeshPipeline_;
 
     // CACHE //
     std::unordered_map<engine::u32, SDL_GPUBuffer*>  circleBuffers_; // segment count, buffer
     std::unordered_map<engine::u32, OutlineMeshBuffers>  outlineCircleBuffers_; // segment count, buffers
+
+    // GLOBAL STATE //
+    engine::BlendMode activeBlendMode_ = engine::BlendMode::Normal;
+    glm::mat4 activeTransform_ = {};
 };
 
 }

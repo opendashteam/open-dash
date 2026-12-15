@@ -45,7 +45,9 @@ void Label::draw(Graphics* gfx) {
     if (spriteBatchDirty_)
         generateBatch();
 
-    batch_->draw(font_->getTexture(), getWorldTransform(), renderColor_);
+    gfx->setTransform(getWorldTransform());
+
+    batch_->draw(font_->getTexture(), renderColor_);
 }
 
 bool Label::init(std::string_view text, BMFont* font) {
@@ -144,7 +146,9 @@ void Label::generateBatch() {
             auto glyphTransform = glm::translate(glm::mat4(1.0f), { position, 0 });
             glyphTransform = glm::scale(glyphTransform, { glyph->crop.size.toPoints().toGLM(), 0 });
 
-            batch_->setSprite(batchSpriteIndex, glyphTransform, glyph->textureTransform);
+            Graphics::get()->setTransform(glyphTransform);
+
+            batch_->setSprite(batchSpriteIndex, glyph->textureTransform);
             batchSpriteIndex++;
         }
 

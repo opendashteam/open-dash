@@ -162,7 +162,9 @@ void TilingSprite::draw(Graphics *gfx) {
 
     glm::mat4 posTransform = getWorldTransform() * spriteSizeTransform_;
 
-    gfx->drawSprite(texture_, posTransform, texTransform, renderColor_, wrapParameters_, BlendMode::Normal);
+    gfx->setTransform(posTransform);
+
+    gfx->drawSprite(texture_, texTransform, renderColor_, wrapParameters_, BlendMode::Normal);
 }
 
 bool TilingSprite::init() {

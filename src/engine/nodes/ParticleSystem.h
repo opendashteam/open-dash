@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Node.h"
-#include "../utilities/MathUtils.h"
+#include "../utilities/math_utils.h"
 #include "../core/SpriteBatch.h"
 
 namespace opendash::engine {
