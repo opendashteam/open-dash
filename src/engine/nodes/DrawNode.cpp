@@ -93,7 +93,8 @@ void DrawNode::drawPolygon(
     markRangeDirty(prevVertexCount, vertexCount);
 }
 
-void DrawNode::draw(Graphics* gfx) {
+void DrawNode::draw() {
+    Graphics* gfx = Graphics::get();
     flushChanges();
 
     gfx->setTransform(getWorldTransform());

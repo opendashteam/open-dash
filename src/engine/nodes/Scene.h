@@ -11,7 +11,7 @@ namespace opendash::engine
 class Scene : public Node {
 public:
     CREATE_FUNC(Scene)
-    virtual void render(Graphics* gfx);
+    virtual void render();
     virtual void update(float dt) override;
     virtual void onViewResized();
     virtual void onCameraMoved();

@@ -117,7 +117,7 @@ struct SpriteBatchPropertiesUBO {
     std140_vec4 globalColor;
 };
 
-struct OutlineCircleUBO {
+struct OutlineUBO {
     std140_mat4 positionTransform;
     std140_vec4 color;
     float lineWidth;

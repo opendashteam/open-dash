@@ -29,7 +29,7 @@ void WaveTrail::firstSetup() {
     addPoint({0, 0});
     currentPoint_ = {10.0f, 10.0f};
     update(0.0f);
-    visit(Graphics::get());
+    visit();
     reset();
 }
 

@@ -55,6 +55,8 @@ public:
     void drawFilledCircle(engine::u32 segments) override;
     void drawOutlineCircle(engine::u32 segments) override;
 
+    void drawLines(const std::vector<engine::Point>& points, bool looped) override;
+
 public:
     static SDLGPUGraphics* create(SDL_Window* window, GraphicsLibrary library);
 
@@ -68,6 +70,7 @@ private:
     OutlineMeshBuffers createOutlineCircleBuffers(engine::u32 segments);
     OutlineMeshBuffers getOrCreateOutlineCircleBuffers(engine::u32 segments);
     SDL_GPUBuffer* getOrCreateFilledCircleBuffer(engine::u32 segments);
+    OutlineMeshBuffers createOutlineBuffersFromPoints(const std::vector<engine::Point>& points, bool looped);
 
     // DRAW HELPERS //
 
@@ -112,7 +115,7 @@ private:
     Pipelines defaultSpritePipeline_;
     Pipelines spriteBatchPipeline_;
     Pipelines circlePipeline_;
-    Pipelines outlineCirclePipeline_;
+    Pipelines outlinePipeline_;
     Pipelines solidMeshPipeline_;
     Pipelines textureMeshPipeline_;
 

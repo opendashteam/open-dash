@@ -25,7 +25,8 @@ bool SpriteBatchTest::init() {
     return true;
 }
 
-void SpriteBatchTest::draw(Graphics* gfx) {
+void SpriteBatchTest::draw() {
+    Graphics* gfx = Graphics::get();
     gfx->setTransform(getWorldTransform());
     gfx->setDrawColor({1, 0, 0, 1});
     batch_->draw(texture_);

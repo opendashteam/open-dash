@@ -25,7 +25,7 @@ public:
     inline BMFont* getFont() const { return font_; }
     inline TextAlign getAlign() const { return align_; }
 
-    virtual void draw(Graphics* gfx) override;
+    virtual void draw() override;
 
 private:
     bool init(std::string_view text, BMFont* font);

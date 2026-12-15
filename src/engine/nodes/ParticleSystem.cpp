@@ -161,9 +161,11 @@ void ParticleSystem::update(float dt) {
     spriteBatchDirty_ = true;
 }
 
-void ParticleSystem::draw(Graphics* gfx) {
+void ParticleSystem::draw() {
     if (!texture_)
         return;
+
+    Graphics* gfx = Graphics::get();
 
     if (spriteBatchDirty_) {
         spriteBatch_->resize(particleCount_);

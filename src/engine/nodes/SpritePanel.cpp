@@ -4,9 +4,11 @@
 
 namespace opendash::engine {
 
-void SpritePanel::draw(Graphics* gfx) {
+void SpritePanel::draw() {
     if (isBatchDirty_)
         generateBatch();
+
+    Graphics* gfx = Graphics::get();
 
     gfx->setTransform(getWorldTransform());
     gfx->setDrawColor(getRenderColor());

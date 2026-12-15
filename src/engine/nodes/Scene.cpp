@@ -9,8 +9,8 @@ bool Scene::init()
     return true;
 }
 
-void Scene::render(Graphics* gfx) {
-    visit(gfx);
+void Scene::render() {
+    visit();
 }
 
 void Scene::update(float dt) {

@@ -16,3 +16,4 @@
 #include "../engine/core/SpriteBatch.h"
 #include "../engine/utilities/log.h"
 #include "../engine/nodes/CircleWave.h"
+#include "../engine/nodes/Lightning.h"

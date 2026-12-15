@@ -137,8 +137,10 @@ bool TilingSprite::initWithPath(const std::filesystem::path &path) {
     return true;
 }
 
-void TilingSprite::draw(Graphics *gfx) {
+void TilingSprite::draw() {
     if (!texture_) return;
+
+    Graphics* gfx = Graphics::get();
     
     Size contentSize = getContentSize();
 

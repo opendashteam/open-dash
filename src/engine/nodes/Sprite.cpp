@@ -75,8 +75,10 @@ bool Sprite::initWithSpriteFrame(SpriteFrame* frame) {
     return true;
 }
 
-void Sprite::draw(Graphics* gfx) {
+void Sprite::draw() {
     assert(texture_ || spriteFrame_);
+
+    Graphics* gfx = Graphics::get();
 
     glm::mat4 positionTransform = getWorldTransform() * internalSpriteTransform_;
     glm::mat3 textureTransform(1.0f);

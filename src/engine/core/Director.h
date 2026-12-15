@@ -93,10 +93,13 @@ protected:
     void computeDeltaTime();
     void updateLayouts();
 private:
+
+    // Tweens
     Tween& queueTween(std::unique_ptr<Tween> tween);
     void startTween(Tween* tween);
     void removeTween(Tween* tween);
     void handleTweens();
+    
 private:
     inline static Director* instance_ = nullptr;
 
@@ -109,7 +112,7 @@ private:
 
     bool useIndependantCameraProjection_ = false;
 
-    std::unique_ptr<Scene> currentScene_ = nullptr;
+    std::unique_ptr<Scene> runningScene_ = nullptr;
 
     bool areLayoutsDirty_ = true;
 

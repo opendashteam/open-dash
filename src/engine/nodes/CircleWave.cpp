@@ -1,5 +1,4 @@
 #include "CircleWave.h"
-// #include "../core/Director.h"
 #include "../utilities/Tween.h"
 
 namespace opendash::engine
@@ -80,7 +79,10 @@ bool CircleWave::init(const CircleWavePreset& preset) {
     return true;
 }
 
-void CircleWave::draw(Graphics *gfx) {
+void CircleWave::draw() {
+
+    Graphics* gfx = Graphics::get();
+
     glm::mat4 transform = getWorldTransform();
     glm::mat4 radiusScale = glm::scale(glm::mat4(1.0f), glm::vec3(radius_, radius_, 1.0f));
     glm::mat4 finalTransform = transform * radiusScale;

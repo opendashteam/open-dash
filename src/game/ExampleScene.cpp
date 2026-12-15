@@ -72,33 +72,11 @@ bool ExampleScene::init() {
         return false; 
     }
 
-    // auto ps = addChild(ParticleSystem::create("speedEffect.plist"));
-    // ps->positionType = PositionType::Relative;
-    // ps = addChild(ParticleSystem::create("portalEffect01.plist"));
-    // ps->positionType = PositionType::Relative;
-    // ps = addChild(ParticleSystem::create("ringEffect.plist"));
-    // ps->positionType = PositionType::Relative;
-
-    // auto visibleSize = Director::get()->getVisibleSize();
-
-    // // TIMEWARP
-    Director::get()->setTimeScale(0.1f);
-
-    Director::get()->scheduleOnce([this]() {
-        addChild(CircleWave::create(
-            constants::presets::CircleEffectPortalWave
-        ))->follow(exampleSprite_);
-
-        auto circleEffect = addChild(CircleWave::create(
-            constants::presets::CircleEffectPortalWaveExtra
-        ));
-
-        circleEffect->follow(exampleSprite_);
-        circleEffect->setPosition(exampleSprite_->getPosition());
-        circleEffect->setColor(Color3B::Green);        
-    }, 0.2f);
+    // BACKGROUND //
 
     background_ = addChild(Background::create(1));
+
+    // SPRITE CREATION EXAMPLE //
 
     // Always call addChild first when creating a node
     // to not have to deal with a stale pointer after the 
@@ -106,12 +84,71 @@ bool ExampleScene::init() {
     exampleSprite_ = addChild(Sprite::create("cube.png"));
     exampleSprite_->setPositionY(90.0f + 15.0f);
 
+
+    // GROUND //
     ground_ = addChild(Ground::create({
         .groundID = 1,
         .lineType = GroundLineType::Normal
     }));
 
     ground_->setPositionY(91.0f); // Correct
+
+
+    // auto ps = addChild(ParticleSystem::create("speedEffect.plist"));
+    // ps->positionType = PositionType::Relative;
+    // ps = addChild(ParticleSystem::create("portalEffect01.plist"));
+    // ps->positionType = PositionType::Relative;
+    // ps = addChild(ParticleSystem::create("ringEffect.plist"));
+    // ps->positionType = PositionType::Relative;
+
+    auto visibleSize = Director::get()->getVisibleSize();
+
+
+
+
+
+
+    // TIMEWARP //
+    Director::get()->setTimeScale(0.5f);
+
+
+    // SCHEDULING //
+    Director::get()->scheduleOnce([this]() {
+
+        addChild(CircleWave::create(
+            constants::presets::CircleEffectPortalWave
+        ))->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});//->follow(exampleSprite_);
+
+        auto circleEffect = addChild(CircleWave::create(
+            constants::presets::CircleEffectPortalWaveExtra
+        ));
+
+        // circleEffect->follow(exampleSprite_);
+        circleEffect->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});
+        circleEffect->setColor(Color3B::Green);   
+        
+        
+        // LIGHTNING //
+
+        for (int i = 0; i < 10; i++) {
+            auto lightning = addChild(Lightning::create({ 60.0f, 400.0f }));
+            lightning->setColor(Color3B::Cyan);
+            lightning->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});            
+        }
+
+    }, 1.0f);
+
+    
+
+
+
+
+
+
+
+
+
+
 
     // waveTrail_ = addChild(WaveTrail::create());
     // waveTrail_->scheduleAutoUpdate();

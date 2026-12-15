@@ -21,7 +21,7 @@ public:
         const Color4F& borderColor
     );
 
-    void draw(Graphics* gfx) override;
+    void draw() override;
 
     inline void setTexture(Texture* texture) { texture_ = texture; }
     inline Texture* getTexture() const { return texture_; } 

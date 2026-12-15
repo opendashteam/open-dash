@@ -9,7 +9,7 @@ namespace opendash::engine {
 */
 class SpritePanel : public ColorNode {
 public:
-    void draw(Graphics* gfx) override;
+    void draw() override;
 
     void setContentSize(const Size& size) override;
 

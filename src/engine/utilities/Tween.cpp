@@ -217,7 +217,7 @@ Tween &Tween::repeatForever() {
 }
 
 Tween &Tween::stopRepeating() {
-    repeatForever_ = true;
+    repeatForever_ = false;
     return *this;
 }
 

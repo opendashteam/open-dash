@@ -39,7 +39,8 @@ void Label::setAlign(TextAlign align) {
     spriteBatchDirty_ = true;
 }
 
-void Label::draw(Graphics* gfx) {
+void Label::draw() {
+    Graphics* gfx = Graphics::get();
     assert(font_);
 
     if (spriteBatchDirty_)

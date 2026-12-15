@@ -38,6 +38,8 @@ struct OutlineMesh {
     std::vector<u32> indices; // Which points connect to which to form triangles
 };
 
+enum class LineMode { Strip, Loop, List };
+
 struct PathHash {
     std::size_t operator()(const std::filesystem::path& p) const {
         return std::filesystem::hash_value(p);

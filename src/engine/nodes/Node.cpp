@@ -78,11 +78,11 @@ void Node::update(float dt) {
     // Override me
 }
 
-void Node::draw(Graphics* gfx) {
+void Node::draw() {
     // Override me
 }
 
-void Node::visit(Graphics* gfx) {
+void Node::visit() {
     // TODO
     // TEMPORARY: Until we have an update scheduler
     if (shouldScheduleUpdate_)
@@ -91,15 +91,15 @@ void Node::visit(Graphics* gfx) {
     if (!isVisible_) return;
 
     Director::get()->setUseCameraIndependentProjection(
-        gfx,
+        Graphics::get(),
         effectiveIgnoreCameraPosition_
     );
 
-    this->draw(gfx); // draw self
+    this->draw(); // draw self
     
     // draw children
     for (auto& child : children_) {
-        child->visit(gfx);
+        child->visit();
     }
 }
 

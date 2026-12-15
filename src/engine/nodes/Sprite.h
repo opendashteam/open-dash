@@ -19,7 +19,7 @@ public:
 protected:
     bool initWithPath(const std::filesystem::path& path);
     bool initWithSpriteFrame(SpriteFrame* frame);
-    void draw(Graphics* gfx) override;
+    void draw() override;
     bool init() override;
 private:
     void setupSizes(const Size& contentPixels, const Size& quadPixels);

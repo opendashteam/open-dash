@@ -13,7 +13,7 @@ public:
     
 protected:
     virtual bool init() override;
-    virtual void draw(Graphics* gfx) override;
+    virtual void draw() override;
 
 private:
     std::unique_ptr<SpriteBatch> batch_;

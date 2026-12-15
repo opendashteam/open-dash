@@ -41,8 +41,8 @@ public:
 
     virtual void update(float dt);
     
-    virtual void draw(Graphics* gfx);
-    virtual void visit(Graphics* gfx);
+    virtual void draw();
+    virtual void visit();
 
     // TEMPORARY: Until we have an update scheduler
     inline void scheduleUpdate() { shouldScheduleUpdate_ = true; }

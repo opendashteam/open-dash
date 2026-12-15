@@ -92,7 +92,7 @@ public:
 
     virtual void update(float dt) override;
 
-    virtual void draw(Graphics* gfx) override;
+    virtual void draw() override;
 
     // Equivalent to `CCParticleSystem::stopSystem`
     void stop();

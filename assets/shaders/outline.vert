@@ -17,7 +17,7 @@ UNIFORM_BUFFER(UNIFORM_SLOT_VIEW_PROJECTION) ViewProjection {
     mat4 viewProjection;
 };
 
-UNIFORM_BUFFER(UNIFORM_SLOT_OUTLINE_CIRCLE_UBO) OutlineCircleUBO {
+UNIFORM_BUFFER(UNIFORM_SLOT_OUTLINE_UBO) OutlineUBO {
     mat4 positionTransform;
     vec4 color;
     float lineWidth;

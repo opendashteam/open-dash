@@ -58,6 +58,8 @@ public:
     virtual void drawFilledCircle(engine::u32 segments) = 0;
     virtual void drawOutlineCircle(engine::u32 segments) = 0;
 
+    virtual void drawLines(const std::vector<engine::Point>& points, bool looped) = 0;
+
 public:
     static Graphics* get();
 };

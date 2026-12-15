@@ -38,7 +38,7 @@ public:
 protected:
     bool initWithPath(const std::filesystem::path& path);
     bool initEmpty();
-    void draw(Graphics* gfx) override;
+    void draw() override;
     bool init() override;
 
 private:

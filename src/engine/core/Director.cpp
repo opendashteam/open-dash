@@ -24,17 +24,17 @@ void Director::computeDeltaTime() {
 }
 
 void Director::updateLayouts() {
-    if (!currentScene_) {
+    if (!runningScene_) {
         areLayoutsDirty_ = false;
         return;
     }
 
-    currentScene_->traversePostorder([](Node* node) {
+    runningScene_->traversePostorder([](Node* node) {
         if (node && node->getLayout())
             node->getLayout()->calculateMinSizeProjected();
     });
 
-    currentScene_->layout();
+    runningScene_->layout();
     areLayoutsDirty_ = false;
 }
 
@@ -51,18 +51,18 @@ void Director::tick() {
 
     gfx->setViewProjectionMatrix(getProjectionMatrix());
     
-    currentScene_->update(scaledDeltaTime_);
+    runningScene_->update(scaledDeltaTime_);
 
     if (areLayoutsDirty_)
         updateLayouts();
 
-    currentScene_->render(gfx);
+    runningScene_->render();
 
     gfx->finishDraw();
 }
 
 void Director::setScene(std::unique_ptr<Scene> &scene) {
-  currentScene_ = std::move(scene);
+    runningScene_ = std::move(scene);
 }
 
 void Director::setContentScaleFactor(float contentScaleFactor) {
@@ -96,8 +96,8 @@ void Director::setCameraPosition(const Point &cameraPosition) {
 
     cameraPosition_ = cameraPosition;
 
-    if (currentScene_) {
-        currentScene_->onCameraMoved();
+    if (runningScene_) {
+        runningScene_->onCameraMoved();
     }
 
     updateCameraViewProjection();
@@ -132,7 +132,7 @@ glm::mat4 Director::getProjectionMatrix() const {
 }
 
 Scene* Director::getRunningScene() const {
-    return currentScene_.get();
+    return runningScene_.get();
 }
 
 const Size &Director::getDesignResolutionSize() const {
@@ -193,7 +193,7 @@ const Size &Director::getFrameSize() const {
 }
 
 void Director::handleTweens() {
-    for (auto& tween : activeTweens_) {
+    for (Tween* tween : activeTweens_) {
         if (tween) tween->step(scaledDeltaTime_);
     }
 
@@ -231,7 +231,8 @@ void Director::scheduleNextFrame(Callback<> callback) {
     // before scheduled callbacks are handled.
 }
 
-// WARNING: You will run into bugs if you schedule from inside another callback
+// WARNING: You will run into bugs if you schedule from inside another callback.
+// Use tweens until a better solution exists
 void Director::scheduleOnce(Callback<> callback, float delaySeconds) {
     if (!callback) return;
 
@@ -268,8 +269,6 @@ Point Director::toScreenPosition(const Point& worldPos) const {
         (1.0f - ndc.y) / 2.0f * frameSize_.height
     );
 }
-
-
 
 bool Director::init() {
     platform::Window::setInputScheduler(&inputScheduler_);
@@ -328,8 +327,8 @@ void Director::onWindowResized(const Size &frameSize)
     setFrameSize(frameSize);
     updateScreenScale();
 
-    if (currentScene_)
-        currentScene_->onViewResized();
+    if (runningScene_)
+        runningScene_->onViewResized();
 }
 
 }

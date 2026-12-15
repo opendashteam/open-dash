@@ -133,16 +133,16 @@ bool SDLGPUGraphics::init() {
 }
 
 bool SDLGPUGraphics::setupPipelines() {
-    SDL_GPUShader* batchVertexShader           = gpu::loadShader("spriteBatch.vert",   SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* spriteVertexShader          = gpu::loadShader("sprite.vert",        SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* spriteFragmentShader        = gpu::loadShader("sprite.frag",        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
-    SDL_GPUShader* solidMeshVertexShader       = gpu::loadShader("solidMesh.vert",     SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* solidMeshFragmentShader     = gpu::loadShader("solidMesh.frag",     SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 0);
-    SDL_GPUShader* circleVertexShader          = gpu::loadShader("circle.vert",        SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* textureMeshVertexShader     = gpu::loadShader("textureMesh.vert",   SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* textureMeshFragmentShader   = gpu::loadShader("textureMesh.frag",   SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
-    SDL_GPUShader* outlineCircleVertexShader   = gpu::loadShader("outlineCircle.vert", SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
-    SDL_GPUShader* outlineCircleFragmentShader = gpu::loadShader("outlineCircle.frag", SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 2);
+    SDL_GPUShader* batchVertexShader          = gpu::loadShader("spriteBatch.vert",   SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* spriteVertexShader         = gpu::loadShader("sprite.vert",        SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* spriteFragmentShader       = gpu::loadShader("sprite.frag",        SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
+    SDL_GPUShader* solidMeshVertexShader      = gpu::loadShader("solidMesh.vert",     SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* solidMeshFragmentShader    = gpu::loadShader("solidMesh.frag",     SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 0);
+    SDL_GPUShader* circleVertexShader         = gpu::loadShader("circle.vert",        SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* textureMeshVertexShader    = gpu::loadShader("textureMesh.vert",   SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* textureMeshFragmentShader  = gpu::loadShader("textureMesh.frag",   SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
+    SDL_GPUShader* outlineVertexShader        = gpu::loadShader("outline.vert",       SDL_GPU_SHADERSTAGE_VERTEX,   0, 2);
+    SDL_GPUShader* outlineFragmentShader      = gpu::loadShader("outline.frag",       SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 2);
 
     if (gpu::hasFailedLoadingShaders()) {
         gpu::releaseAllShaders();
@@ -179,7 +179,7 @@ bool SDLGPUGraphics::setupPipelines() {
         .fragmentShader = solidMeshFragmentShader
     });
 
-    outlineCirclePipeline_ = gpu::createPipelines({
+    outlinePipeline_ = gpu::createPipelines({
         .primitive = Primitive::TriangleList,
         .attributes = {
             { 0, VertexFormat::Float2 }, // a_segStart
@@ -187,8 +187,8 @@ bool SDLGPUGraphics::setupPipelines() {
             { 2, VertexFormat::Float  }, // a_side
             { 3, VertexFormat::Float  }, // a_endpoint
         },
-        .vertexShader = outlineCircleVertexShader,
-        .fragmentShader = outlineCircleFragmentShader
+        .vertexShader = outlineVertexShader,
+        .fragmentShader = outlineFragmentShader
     });
 
     solidMeshPipeline_ = gpu::createPipelines({

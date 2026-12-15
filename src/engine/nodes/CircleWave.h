@@ -34,7 +34,7 @@ public:
     void follow(Node* followTarget);
 protected:
     bool init(const CircleWavePreset& preset);
-    void draw(Graphics* gfx) override;
+    void draw() override;
 private:
     float startRadius_ = 0.0f;
     float endRadius_ = 0.0f;
