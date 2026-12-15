@@ -10,14 +10,6 @@
 using namespace opendash::engine;
 using namespace opendash::engine::platform;
 
-#define std140_vec2 alignas(8)  glm::vec2
-#define std140_vec3 alignas(16) glm::vec3
-#define std140_vec4 alignas(16) glm::vec4
-#define std140_mat2 alignas(8)  glm::mat2
-#define std140_mat3 alignas(16) glm::mat3x4
-#define std140_mat4 alignas(16) glm::mat4
-#define std140_bool alignas(4) bool
-
 namespace opendash::platform
 {
 
@@ -93,10 +85,9 @@ void SDLGPUGraphics::setDrawColor(const engine::Color4F &drawColor) {
     activeDrawColor_ = drawColor;
 }
 
-struct TextureContainer {
-    SDL_GPUTexture* texture;
-    u32 width, height;
-};
+void SDLGPUGraphics::setLineWidth(engine::u32 lineWidth) {
+    activeLineWidth_ = lineWidth;
+}
 
 void SDLGPUGraphics::setViewProjectionMatrix(const glm::mat4& viewProjection) {
     assert(commandBuffer_ != nullptr);
@@ -162,39 +153,6 @@ void SDLGPUGraphics::textureDestroy(InternalTexture raw)
     SDL_ReleaseGPUTexture(device_, texture->texture);
     delete texture;
 }
-
-static const float quadVerticies[] = {
-    0.0f, 0.0f,
-    0.0f, 1.0f,
-    1.0f, 0.0f,
-    1.0f, 1.0f
-};
-
-struct SpriteQuadVertex {
-    glm::vec2 position;
-    glm::vec2 texCoord;
-    glm::vec4 color;
-};
-
-using SpriteQuadVertexSet = SpriteQuadVertex[4];
-using SpriteQuadIndexSet  = u32[6];
-
-enum class SpriteBatchDirtyType { None, Set, Range };
-
-#define DIRTY_SPRITE_SET_MAX_SIZE 8
-
-struct SpriteBatchContainer {
-    u32 capacity = 0;
-    SpriteQuadVertexSet* vertexBufferMapped = nullptr;
-    SDL_GPUTransferBuffer* vertexUploadBuffer = nullptr;
-    SDL_GPUBuffer* vertexBuffer = nullptr;
-    SDL_GPUBuffer* indexBuffer = nullptr;
-
-    SpriteBatchDirtyType dirtyType = SpriteBatchDirtyType::None;
-    std::set<u32> dirtySpriteSet;
-    u32 dirtySpriteRangeStart;
-    u32 dirtySpriteRangeEnd;
-};
 
 InternalSpriteBatch SDLGPUGraphics::spriteBatchCreate() {
     return (InternalSpriteBatch)new SpriteBatchContainer;
@@ -310,13 +268,6 @@ void SDLGPUGraphics::spriteBatchDestroy(InternalSpriteBatch raw) {
     gpu::release(batch->indexBuffer);
 }
 
-struct MeshContainer {
-    SDL_GPUTransferBuffer* uploadBuffer = nullptr;
-    SDL_GPUBuffer* vertexBuffer = nullptr;
-    void* mappedData = nullptr;
-    u32 vertexCapacity = 0;
-};
-
 InternalMesh SDLGPUGraphics::meshCreate() {
     return new MeshContainer;
 };
@@ -374,16 +325,6 @@ void SDLGPUGraphics::meshDestroy(InternalMesh rawMesh) {
     delete mesh;
 };
 
-struct MeshUBO {
-    std140_mat4 positionTransform;
-    std140_vec4 color;
-};
-
-static TextureWrapParameters spriteBatchWrapParams = {
-    WrapMode::Clamp,
-    WrapMode::Clamp
-};
-
 void SDLGPUGraphics::drawMesh(
     InternalMesh rawMesh,
     InternalTexture rawTexture,
@@ -419,11 +360,6 @@ void SDLGPUGraphics::drawMesh(
     SDL_BindGPUVertexBuffers(renderPass_, 0, &vertexBinding, 1);
     SDL_DrawGPUPrimitives(renderPass_, vertexCount, 1, 0, 0);
 }
-
-struct SpriteBatchPropertiesUBO {
-    std140_mat4 positionTransform;
-    std140_vec4 globalColor;
-};
 
 void SDLGPUGraphics::drawSpriteBatch(
     InternalSpriteBatch raw,
@@ -484,8 +420,6 @@ void SDLGPUGraphics::drawSpriteBatch(
     SDL_DrawGPUIndexedPrimitives(renderPass_, count * 6, 1, 0, 0, 0);
 }
 
-
-
 OutlineMeshBuffers SDLGPUGraphics::createOutlineCircleBuffers(u32 segments) {
     OutlineMesh mesh = computeOutlineCirclePoints(segments);
 
@@ -503,12 +437,6 @@ OutlineMeshBuffers SDLGPUGraphics::createOutlineCircleBuffers(u32 segments) {
 
     return { vertexBuffer, indexBuffer, (u32)mesh.indices.size() };
 }
-
-struct OutlineCircleUBO {
-    std140_mat4 positionTransform;
-    std140_vec4 color;
-    float lineWidth;
-};
 
 void SDLGPUGraphics::drawFilledCircle(u32 segments)
 {
@@ -540,7 +468,7 @@ void SDLGPUGraphics::drawFilledCircle(u32 segments)
     SDL_DrawGPUPrimitives(renderPass_, segments, 1, 0, 0);
 }
 
-void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments, engine::u32 lineWidthPx) {
+void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments) {
     assert(commandBuffer_ && Director::get() != nullptr);
 
     // Cache buffer per segment count lazily
@@ -553,7 +481,7 @@ void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments, engine::u32 lineWid
     }
     else buffers = outlineCircleBuffers_[segments];
 
-    float lineWidthPhysicalPixels = lineWidthPx / Director::get()->getScreenScale();
+    float lineWidthPhysicalPixels = activeLineWidth_ / Director::get()->getScreenScale();
 
     OutlineCircleUBO ubo{ activeTransform_, Color4F::toVector(activeDrawColor_), lineWidthPhysicalPixels };
 
@@ -573,17 +501,7 @@ void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments, engine::u32 lineWid
     SDL_DrawGPUIndexedPrimitives(renderPass_, buffers.indexCount, 1, 0, 0, 0);
 }
 
-struct SpritePropertiesUBO {
-    std140_mat4 positionTransform;
-    std140_mat3 textureTransform;
-    std140_vec4 color;
-};
-
-void SDLGPUGraphics::drawSprite(
-    InternalTexture raw,
-    const glm::mat3& textureTransform,
-    const TextureWrapParameters& wrapParams
-) {
+void SDLGPUGraphics::drawSprite(InternalTexture raw, const glm::mat3& textureTransform, const TextureWrapParameters& wrapParams) {
     assert(commandBuffer_);
 
     auto texture = (TextureContainer*)raw;

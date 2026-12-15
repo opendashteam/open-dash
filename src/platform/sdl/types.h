@@ -6,6 +6,14 @@
 
 namespace opendash::engine::platform {
 
+#define std140_vec2 alignas(8)  glm::vec2
+#define std140_vec3 alignas(16) glm::vec3
+#define std140_vec4 alignas(16) glm::vec4
+#define std140_mat2 alignas(8)  glm::mat2
+#define std140_mat3 alignas(16) glm::mat3x4
+#define std140_mat4 alignas(16) glm::mat4
+#define std140_bool alignas(4) bool
+
 // Alias enums because the SDL_GPU ones are ridiculously long
 enum class VertexFormat {
     Float  = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT,
@@ -47,6 +55,78 @@ struct Pipelines {
             case engine::BlendMode::Multiplicative: return multiplicative;
         }
     }
+};
+
+static const float quadVerticies[] = {
+    0.0f, 0.0f,
+    0.0f, 1.0f,
+    1.0f, 0.0f,
+    1.0f, 1.0f
+};
+
+struct SpriteQuadVertex {
+    glm::vec2 position;
+    glm::vec2 texCoord;
+    glm::vec4 color;
+};
+
+using SpriteQuadVertexSet = SpriteQuadVertex[4];
+using SpriteQuadIndexSet  = u32[6];
+
+enum class SpriteBatchDirtyType { None, Set, Range };
+
+#define DIRTY_SPRITE_SET_MAX_SIZE 8
+
+struct SpriteBatchContainer {
+    u32 capacity = 0;
+    SpriteQuadVertexSet* vertexBufferMapped = nullptr;
+    SDL_GPUTransferBuffer* vertexUploadBuffer = nullptr;
+    SDL_GPUBuffer* vertexBuffer = nullptr;
+    SDL_GPUBuffer* indexBuffer = nullptr;
+
+    SpriteBatchDirtyType dirtyType = SpriteBatchDirtyType::None;
+    std::set<u32> dirtySpriteSet;
+    u32 dirtySpriteRangeStart;
+    u32 dirtySpriteRangeEnd;
+};
+
+struct TextureContainer {
+    SDL_GPUTexture* texture;
+    u32 width, height;
+};
+
+struct MeshContainer {
+    SDL_GPUTransferBuffer* uploadBuffer = nullptr;
+    SDL_GPUBuffer* vertexBuffer = nullptr;
+    void* mappedData = nullptr;
+    u32 vertexCapacity = 0;
+};
+
+struct MeshUBO {
+    std140_mat4 positionTransform;
+    std140_vec4 color;
+};
+
+static TextureWrapParameters spriteBatchWrapParams = {
+    WrapMode::Clamp,
+    WrapMode::Clamp
+};
+
+struct SpriteBatchPropertiesUBO {
+    std140_mat4 positionTransform;
+    std140_vec4 globalColor;
+};
+
+struct OutlineCircleUBO {
+    std140_mat4 positionTransform;
+    std140_vec4 color;
+    float lineWidth;
+};
+
+struct SpritePropertiesUBO {
+    std140_mat4 positionTransform;
+    std140_mat3 textureTransform;
+    std140_vec4 color;
 };
 
 };

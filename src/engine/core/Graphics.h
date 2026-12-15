@@ -26,6 +26,7 @@ public:
     virtual void setBlendMode(const BlendMode& blendMode) = 0;
     virtual void setTransform(const glm::mat4& transform) = 0;
     virtual void setDrawColor(const Color4F& drawColor) = 0;
+    virtual void setLineWidth(engine::u32 lineWidth) = 0;
 
     // Should only be called between beginDraw() and finishDraw()
     virtual void setViewProjectionMatrix(const glm::mat4& viewProjection) = 0;
@@ -75,7 +76,7 @@ public:
     }
 
     virtual void drawFilledCircle(engine::u32 segments) = 0;
-    virtual void drawOutlineCircle(engine::u32 segments, engine::u32 lineWidthPx) = 0;
+    virtual void drawOutlineCircle(engine::u32 segments) = 0;
 
 public:
     static Graphics* get();

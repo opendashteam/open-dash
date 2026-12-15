@@ -34,6 +34,7 @@ public:
     void setBlendMode(const engine::BlendMode& blendMode) override;
     void setTransform(const glm::mat4& transform) override;
     void setDrawColor(const engine::Color4F& drawColor) override;
+    void setLineWidth(engine::u32 lineWidth) override;
 
     void setViewProjectionMatrix(const glm::mat4& viewProjection) override;
 
@@ -79,14 +80,8 @@ public:
         engine::u32 count
     ) override;
 
-    void drawFilledCircle(
-        engine::u32 segments
-    ) override;
-
-    void drawOutlineCircle(
-        engine::u32 segments,
-        engine::u32 lineWidthPx
-    ) override;
+    void drawFilledCircle(engine::u32 segments) override;
+    void drawOutlineCircle(engine::u32 segments) override;
 
 public:
     static SDLGPUGraphics* create(SDL_Window* window, GraphicsLibrary library);
@@ -129,6 +124,7 @@ private:
     engine::BlendMode activeBlendMode_ = engine::BlendMode::Normal;
     glm::mat4 activeTransform_ = {};
     engine::Color4F activeDrawColor_ = {};
+    engine::u32 activeLineWidth_ = 1;
 };
 
 }
