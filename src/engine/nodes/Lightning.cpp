@@ -45,13 +45,32 @@ std::unique_ptr<Lightning> Lightning::create(const Point &from, const Point& to,
 {
     auto ret = std::make_unique<Lightning>();
 
-    if (ret && ret->init(from, to, duration)) {
+    if (ret->init(from, to, duration)) {
         return ret;
     }
 
     return nullptr;
 }
 
+std::unique_ptr<Lightning> Lightning::createWithPreset(const Point &strikePoint, const LightningPreset &preset, const Point &secondStrikePoint)
+{
+    auto ret = std::make_unique<Lightning>();
+
+    if (ret->initWithPreset(strikePoint, preset)) {
+        return ret;
+    }
+
+    return nullptr;
+}
+
+bool Lightning::initWithPreset(const Point &strikePoint, const LightningPreset &preset, const Point &secondStrikePoint)
+{
+    setColor(preset.color);
+    lineWidth_ = preset.lineWidth;
+    displacement_ = preset.displacement;
+    
+    return init(strikePoint, secondStrikePoint, constants::LightningDefaultDuration);
+}
 
 bool Lightning::init(const Point &strikePoint, const Point &secondStrikePoint, float duration) {
 

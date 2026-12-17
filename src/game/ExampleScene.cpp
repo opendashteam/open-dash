@@ -13,7 +13,7 @@ void ExampleScene::update(float dt) {
                            constants::player::PhysicsFrameRate *
                            dt;
 
-    Director::get()->moveCameraByX(movementAmount);
+    // Director::get()->moveCameraByX(movementAmount);
     
     // const float minY = 105.0f;
     // const float maxY = Director::get()->getVisibleSize().height - exampleSprite_->getContentHeight() / 2;
@@ -72,6 +72,8 @@ bool ExampleScene::init() {
         return false; 
     }
 
+    auto visibleSize = Director::get()->getVisibleSize();
+
     // BACKGROUND //
 
     background_ = addChild(Background::create(1));
@@ -83,6 +85,7 @@ bool ExampleScene::init() {
     // unique_ptr's move operation
     exampleSprite_ = addChild(Sprite::create("cube.png"));
     exampleSprite_->setPositionY(90.0f + 15.0f);
+    exampleSprite_->setPositionX(visibleSize.width / 2);
 
 
     // GROUND //
@@ -100,8 +103,6 @@ bool ExampleScene::init() {
     // ps->positionType = PositionType::Relative;
     // ps = addChild(ParticleSystem::create("ringEffect.plist"));
     // ps->positionType = PositionType::Relative;
-
-    auto visibleSize = Director::get()->getVisibleSize();
 
 
 
@@ -137,12 +138,9 @@ bool ExampleScene::init() {
     for (int i = 0; i < 200; i++) {
 
         Director::get()->scheduleOnce([this]() {
-            auto lightning = addChild(Lightning::create({ 60.0f, 400.0f }));
-            lightning->setColor(Color3B::Magenta);
-            lightning->setLineWidth(5);
+            auto lightning = addChild(Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffectMiniSizePortal));
             lightning->setPosition(exampleSprite_->getPosition() /*+ Point{80.0f, 0.0f}*/);  
         }, i * 0.2f);
-
         
     }
 

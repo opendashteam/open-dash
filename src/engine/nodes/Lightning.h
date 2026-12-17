@@ -12,10 +12,21 @@ namespace opendash::constants {
 namespace opendash::engine
 {
 
+struct LightningPreset {
+    u32 lineWidth;
+    Color3B color;
+    int displacement;
+};
+
 class Lightning : public ColorNode {
 public:
     Lightning() = default;
     static std::unique_ptr<Lightning> create(const Point& strikePoint, const Point& secondStrikePoint = PointZero, float duration = constants::LightningDefaultDuration);
+
+    /*
+        Open Dash addition.
+    */
+    static std::unique_ptr<Lightning> createWithPreset(const Point& strikePoint, const LightningPreset& preset, const Point& secondStrikePoint = PointZero);
 
     // setters
     void setLineWidth(u32 lineWidth) { lineWidth_ = lineWidth; }
@@ -27,6 +38,7 @@ public:
 
 private:
     bool init(const Point& strikePoint, const Point& secondStrikePoint, float duration);
+    bool initWithPreset(const Point& strikePoint, const LightningPreset& preset, const Point& secondStrikePoint = PointZero);
     void strike();
     void draw() override;
 private:

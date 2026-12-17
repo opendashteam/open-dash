@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../engine/nodes/CircleWave.h"
+#include "../engine/nodes/Lightning.h"
 #include "../engine/core/types.h"
 
 namespace opendash::constants
@@ -53,6 +54,42 @@ namespace opendash::constants
     }
 
     namespace presets {
+
+        // LIGHTNING PRESETS //
+
+        inline constexpr engine::LightningPreset LightningEffect100KeyChest {
+            .lineWidth = 5,
+            .color = engine::Color3B::Magenta,
+            .displacement = LightningDefaultDisplacement
+        };
+        inline constexpr engine::LightningPreset LightningEffectWraithUnlock {
+            .lineWidth = 5,
+            .color = engine::Color3B::Green,
+            .displacement = LightningDefaultDisplacement
+        };
+        inline constexpr engine::LightningPreset LightningEffectMiniSizePortal {
+            .lineWidth = 5,
+            .color = engine::Color3B::HotPink,
+            .displacement = LightningDefaultDisplacement
+        };
+        inline constexpr engine::LightningPreset LightningEffectNormalSizePortal {
+            .lineWidth = 5,
+            .color = engine::Color3B::MintGreen,
+            .displacement = LightningDefaultDisplacement
+        };
+        inline constexpr engine::LightningPreset LightningEffectCheckpointActivation {
+            .lineWidth = 5,
+            .color = engine::Color3B::White, // inherits the checkpoint object's color
+            .displacement = LightningDefaultDisplacement
+        };
+        inline constexpr engine::LightningPreset LightningEffectTeleportPortal {
+            .lineWidth = 4,
+            .color = engine::Color3B::White, // inherits the primary player color
+            .displacement = 100
+        };
+
+        // CIRCLE WAVE PRESETS //
+
         inline constexpr engine::CircleWavePreset CircleEffectJumpPadGeneric {
             .startRadius = 10.0f,
             .endRadius   = 40.0f,
