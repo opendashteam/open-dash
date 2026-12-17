@@ -51,13 +51,19 @@ void ExampleScene::update(float dt) {
 
 void ExampleScene::onCameraMoved() {
     // HACK: TEMPORARY, DO NOT RELY ON THIS, IT IS WRONG!!!!!
-    ground_->setScrollX(Director::get()->getCameraPositionX());
-    ground_->setPositionY(-Director::get()->getCameraPositionY() + 91.0f);
-    
-    background_->setScrollX(Director::get()->getCameraPositionX() * 0.1f);
-    background_->setScrollY(-Director::get()->getCameraPositionY());
 
-    exampleSprite_->setPositionX(Director::get()->getVisibleSize().width / 2 - 75.0f + Director::get()->getCameraPositionX());
+    if (ground_) {
+        ground_->setScrollX(Director::get()->getCameraPositionX());
+        ground_->setPositionY(-Director::get()->getCameraPositionY() + 91.0f);        
+    }
+
+    if (background_) {
+        background_->setScrollX(Director::get()->getCameraPositionX() * 0.1f);
+        background_->setScrollY(-Director::get()->getCameraPositionY());        
+    }
+
+    if (exampleSprite_)
+        exampleSprite_->setPositionX(Director::get()->getVisibleSize().width / 2 - 75.0f + Director::get()->getCameraPositionX());
 }
 
 bool ExampleScene::onMouseDown(const Point& pos, MouseButton button) {
@@ -102,7 +108,6 @@ bool ExampleScene::init() {
 
     ground_->setPositionY(91.0f); // Correct
 
-
     // auto ps = addChild(ParticleSystem::create("speedEffect.plist"));
     // ps->positionType = PositionType::Relative;
     // ps = addChild(ParticleSystem::create("portalEffect01.plist"));
@@ -141,10 +146,10 @@ bool ExampleScene::init() {
     
     // LIGHTNING //
     Director::get()->scheduleOnce([this]() {
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 100; i++) {
 
             auto lightning = addChild(
-                Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffect100KeyChest)
+                Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffectNormalSizePortal)
             );
 
             lightning->setPosition(exampleSprite_->getPosition());

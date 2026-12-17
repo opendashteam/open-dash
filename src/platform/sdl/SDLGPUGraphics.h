@@ -59,6 +59,8 @@ public:
     void lineMeshDestroy(engine::InternalLineMesh mesh) override;
     void drawLineMesh(engine::InternalLineMesh mesh) override;
 
+    // void drawLines(const std::vector<engine::Point>& points, engine::LineMode mode) override;
+
 public:
     static SDLGPUGraphics* create(SDL_Window* window, GraphicsLibrary library);
 
@@ -76,24 +78,34 @@ private:
 
     // DRAW HELPERS //
 
-    void draw(engine::u32 vertices)        { SDL_DrawGPUPrimitives(renderPass_, vertices, 1, 0, 0); }
+    void draw(engine::u32 vertices) { SDL_DrawGPUPrimitives(renderPass_, vertices, 1, 0, 0); }
+    void draw(engine::u32 vertices, engine::u32 firstVertex) {
+        SDL_DrawGPUPrimitives(renderPass_, vertices, 1, firstVertex, 0);
+    }
+
     void drawIndexed(engine::u32 indices) { SDL_DrawGPUIndexedPrimitives(renderPass_, indices, 1, 0, 0, 0); }
+    void drawIndexed(engine::u32 vertices, engine::u32 firstVertex, engine::u32 vertexOffset) {
+        SDL_DrawGPUIndexedPrimitives(renderPass_, vertices, 1, firstVertex, vertexOffset, 0);
+    }
 
     // SETTERS //
 
     void setPipeline(SDL_GPUGraphicsPipeline* pipeline) { SDL_BindGPUGraphicsPipeline(renderPass_, pipeline); }
+
     void setIndexBuffer(SDL_GPUBuffer* indexBuffer) {
         SDL_GPUBufferBinding indexBinding{};
         indexBinding.buffer = indexBuffer;
 
         SDL_BindGPUIndexBuffer(renderPass_, &indexBinding, SDL_GPU_INDEXELEMENTSIZE_32BIT);
     }
+
     void setVertexBuffer(SDL_GPUBuffer* vertexBuffer) {
         SDL_GPUBufferBinding vertexBinding{};
         vertexBinding.buffer = vertexBuffer;
 
         SDL_BindGPUVertexBuffers(renderPass_, 0, &vertexBinding, 1);
     }
+
     void setFragmentSampler(SDL_GPUTexture* texture, SDL_GPUSampler* sampler) {
         SDL_GPUTextureSamplerBinding textureBinding{};
         textureBinding.texture = texture;
@@ -104,9 +116,24 @@ private:
 
         SDL_BindGPUFragmentSamplers(renderPass_, 0, &textureBinding, 1);
     }
+
     template<class T>
     void pushUniform(engine::u32 slotIndex, const T& v) {
         SDL_PushGPUVertexUniformData(commandBuffer_, slotIndex, &v, sizeof(T));
+    }
+    
+    template<class T>
+    void pushUniform(engine::u32 slotIndex, const T& v, engine::u32 size) {
+        SDL_PushGPUVertexUniformData(commandBuffer_, slotIndex, &v, size);
+    }
+
+    template<class T>
+    void pushUniformToCommand(DrawCommand& command, engine::u32 slot, const T& ubo) {
+        static_assert(sizeof(T) <= sizeof(DrawCommand::uniforms), "UBO too big for DrawCommand");
+        static_assert(std::is_trivially_copyable_v<T>);
+        command.uniformSlot = slot;
+        command.uniformSize = sizeof(T);
+        std::memcpy(command.uniforms, &ubo, sizeof(T));
     }
 
 private:
@@ -116,6 +143,8 @@ private:
 
     SDL_Window* window_ = nullptr;
     SDL_GPUDevice* device_ = nullptr;
+
+    std::vector<DrawCommand> drawCommands_ = {};
 
     SDL_GPUBuffer* quadVertexBuffer_ = nullptr;
 

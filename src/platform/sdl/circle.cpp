@@ -60,10 +60,15 @@ void SDLGPUGraphics::drawFilledCircle(u32 segments)
 {
     MeshUBO ubo = { activeTransform_, Color4F::toVector(activeDrawColor_) };
 
-    setPipeline(circlePipeline_.get(activeBlendMode_));
-    pushUniform(UNIFORM_SLOT_OUTLINE_UBO, ubo);
-    setVertexBuffer(getOrCreateFilledCircleBuffer(segments));
-    draw(segments);
+    DrawCommand cmd = {};
+
+    cmd.pipeline = circlePipeline_.get(activeBlendMode_);
+    cmd.vertexBuffer = getOrCreateFilledCircleBuffer(segments);
+    cmd.count = segments;
+
+    pushUniformToCommand(cmd, UNIFORM_SLOT_OUTLINE_UBO, ubo);
+
+    drawCommands_.push_back(cmd);
 }
 
 void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments) {
@@ -71,11 +76,14 @@ void SDLGPUGraphics::drawOutlineCircle(engine::u32 segments) {
 
     OutlineUBO ubo{ activeTransform_, Color4F::toVector(activeDrawColor_), activeLineWidth_ / Director::get()->getScreenScale() };
 
-    setPipeline(outlinePipeline_.get(activeBlendMode_));
-    pushUniform(UNIFORM_SLOT_OUTLINE_UBO, ubo);
-    setIndexBuffer(buffers.indexBuffer);
-    setVertexBuffer(buffers.vertexBuffer);
-    drawIndexed(buffers.indexCount);
+    DrawCommand cmd = {};
+
+    cmd.pipeline = outlinePipeline_.get(activeBlendMode_);
+    cmd.indexBuffer = buffers.indexBuffer;
+    cmd.vertexBuffer = buffers.vertexBuffer;
+    cmd.count = buffers.indexCount;
+    
+    pushUniformToCommand(cmd, UNIFORM_SLOT_OUTLINE_UBO, ubo);
 }
 
 }

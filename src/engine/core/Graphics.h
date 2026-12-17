@@ -64,7 +64,8 @@ public:
     virtual InternalLineMesh lineMeshCreate(const std::vector<Point>& points, LineMode mode) = 0;
     virtual void lineMeshDestroy(InternalLineMesh mesh) = 0;
     virtual void drawLineMesh(InternalLineMesh mesh) = 0;
-    // virtual void drawOutlineMesh(const engine::OutlineMesh& outlineMesh) = 0;
+
+    // virtual void drawLines(const std::vector<Point>& points, LineMode mode) = 0;
 
 public:
     static Graphics* get();

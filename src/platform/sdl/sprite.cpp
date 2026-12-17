@@ -13,19 +13,17 @@ void SDLGPUGraphics::drawSprite(InternalTexture raw, const glm::mat3& textureTra
 
     SpritePropertiesUBO ubo = { activeTransform_, textureTransform, Color4F::toVector(activeDrawColor_) };
 
-    pushUniform(UNIFORM_SLOT_SPRITE_PROPERTIES, ubo);
-    setPipeline(defaultSpritePipeline_.get(activeBlendMode_));
+    DrawCommand cmd = {};
 
-    SDL_GPUTextureSamplerBinding textureBinding{};
-    textureBinding.texture = texture->texture;
-    textureBinding.sampler = gpu::fetchSampler(wrapParams);
+    cmd.pipeline = defaultSpritePipeline_.get(activeBlendMode_);
+    cmd.texture = texture->texture;
+    cmd.sampler = gpu::fetchSampler(wrapParams);
+    cmd.vertexBuffer = quadVertexBuffer_;
+    cmd.count = 4;
 
-    if (!textureBinding.sampler)
-        return;
+    pushUniformToCommand(cmd, UNIFORM_SLOT_SPRITE_PROPERTIES, ubo);
 
-    setVertexBuffer(quadVertexBuffer_);
-    SDL_BindGPUFragmentSamplers(renderPass_, 0, &textureBinding, 1);
-    draw(4);
+    drawCommands_.push_back(cmd);
 }
 
 void SDLGPUGraphics::drawSpriteBatch(
@@ -62,23 +60,20 @@ void SDLGPUGraphics::drawSpriteBatch(
     }
 
     auto texture = (TextureContainer*)rawTexture;
-
-    setPipeline(spriteBatchPipeline_.get(activeBlendMode_));
-
-    SDL_GPUTextureSamplerBinding textureBinding{};
-    textureBinding.texture = texture->texture;
-    textureBinding.sampler = gpu::fetchSampler(spriteBatchWrapParams);
-
-    if (!textureBinding.sampler)
-        return;
-
     SpriteBatchPropertiesUBO ubo = { activeTransform_, Color4F::toVector(activeDrawColor_) };
-    
-    pushUniform(UNIFORM_SLOT_SPRITE_BATCH_PROPERTIES, ubo);
-    setIndexBuffer(batch->indexBuffer);
-    setVertexBuffer(batch->vertexBuffer);
-    SDL_BindGPUFragmentSamplers(renderPass_, 0, &textureBinding, 1);
-    drawIndexed(count * 6);
+
+    DrawCommand cmd = {};
+
+    cmd.pipeline = spriteBatchPipeline_.get(activeBlendMode_);
+    cmd.vertexBuffer = batch->vertexBuffer;
+    cmd.indexBuffer = batch->indexBuffer;
+    cmd.texture = texture->texture;
+    cmd.sampler = gpu::fetchSampler(spriteBatchWrapParams);
+    cmd.count = count * 6;
+
+    pushUniformToCommand(cmd, UNIFORM_SLOT_SPRITE_BATCH_PROPERTIES, ubo);
+
+    drawCommands_.push_back(cmd);
 }
 
 InternalSpriteBatch SDLGPUGraphics::spriteBatchCreate() {

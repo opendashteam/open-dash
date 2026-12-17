@@ -14,6 +14,23 @@ namespace opendash::platform {
 #define std140_mat4 alignas(16) glm::mat4
 #define std140_bool alignas(4) bool
 
+struct DrawCommand {
+    SDL_GPUGraphicsPipeline* pipeline;
+
+    engine::u32 uniformSlot;
+    engine::u32 uniformSize;
+    alignas(16) engine::u8 uniforms[128];
+
+    SDL_GPUBuffer* vertexBuffer;
+    SDL_GPUBuffer* indexBuffer = nullptr; // optional
+    SDL_GPUTexture* texture = nullptr; // for textures only
+    SDL_GPUSampler* sampler = nullptr;
+
+    engine::u32 count; // vertices or indices
+    engine::u32 first = 0; // first vertex/index
+    engine::i32 vertexOffset = 0;
+};
+
 // Alias enums because the SDL_GPU ones are ridiculously long
 enum class VertexFormat {
     Float  = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT,

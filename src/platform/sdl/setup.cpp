@@ -30,6 +30,7 @@ bool SDLGPUGraphics::beginDraw()
     assert(commandBuffer_ == nullptr);
 
     commandBuffer_ = gpu::acquireCommandBuffer();
+    drawCommands_.clear();
 
     u32 w, h;
 
@@ -57,6 +58,27 @@ void SDLGPUGraphics::finishDraw()
 {
     assert(commandBuffer_ != nullptr);
     assert(renderPass_ != nullptr);
+
+    // Queue draw calls and draw them all
+    // at the end of the pass
+    for (auto& command : drawCommands_) {
+
+        setPipeline(command.pipeline);
+        pushUniform(command.uniformSlot, command.uniforms, command.uniformSize);
+        setVertexBuffer(command.vertexBuffer);
+
+        if (command.indexBuffer)
+            setIndexBuffer(command.indexBuffer);
+        
+        if (command.texture && command.sampler)
+            setFragmentSampler(command.texture, command.sampler);
+
+        if (command.indexBuffer)
+            drawIndexed(command.count, command.first, command.vertexOffset);
+        else
+            draw(command.count, command.first);
+
+    }
 
     SDL_EndGPURenderPass(renderPass_);
     gpu::submit(commandBuffer_);
