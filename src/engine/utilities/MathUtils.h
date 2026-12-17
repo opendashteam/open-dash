@@ -18,6 +18,11 @@ inline float randomMinus1And1() { // Match CCRANDOM_MINUS1_1
     return (2.0f * ( (float)rand() / RAND_MAX) ) - 1.0f;
 }
 
+template <typename T>
+inline T roundTo(T val, u32 decimalPlaces) {
+    return std::round(val * decimalPlaces * 10.0) / (10.0 * decimalPlaces);
+}
+
 inline float clampAngle(float angle) {
     if (angle > 360.0f)
         return angle - 360.0f;

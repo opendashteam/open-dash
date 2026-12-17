@@ -2,6 +2,8 @@
 #include "../../platform/Window.h"
 #include "../AssetManager.h"
 #include <SDL3/SDL.h>
+#include "../utilities/MathUtils.h"
+
 namespace opendash::engine
 {
 
@@ -40,6 +42,24 @@ void Director::updateLayouts() {
 
 void Director::tick() {
     computeDeltaTime();
+    
+    totalTime_ += deltaTime_;
+    scaledTotalTime_ += scaledDeltaTime_;
+    frames_++;
+
+    accumulatedFrames_++;
+    accumulatedDeltaTime_ += deltaTime_;
+    worstDeltaTime_ = std::max(worstDeltaTime_, deltaTime_);
+
+    if (accumulatedFrames_ == kDirectorFramerateAverageInterval) {
+        averageFramerate_ = accumulatedFrames_ / accumulatedDeltaTime_;
+        worstFrameTime_ = worstDeltaTime_ * 1000.0;
+
+        accumulatedFrames_ = 0;
+        accumulatedDeltaTime_ = 0.0f;
+        worstDeltaTime_ = 0.0f;
+    }
+
     handleTweens();
     handleScheduledCallbacks();
 
@@ -165,6 +185,34 @@ float Director::getTimeScale() const {
 
 float Director::getScaledDeltaTime() const {
     return scaledDeltaTime_;
+}
+
+float Director::getTotalTime() const {
+    return totalTime_;
+}
+
+float Director::getScaledTotalTime() const {
+    return scaledTotalTime_;
+}
+
+u32 Director::getTotalFrames() const {
+    return frames_;
+}
+
+float Director::getFrameTime() const {
+    return deltaTime_ * 1000.0;
+}
+
+float Director::getWorstFrameTime() const {
+    return worstFrameTime_;
+}
+
+float Director::getAverageFrameRate() const {
+    return averageFramerate_;
+}
+
+float Director::getRawFrameRate() const {
+    return deltaTime_ <= 0 ? 0 : 1.0 / deltaTime_;
 }
 
 const Point &Director::getCameraPosition() const { return cameraPosition_; }

@@ -10,6 +10,8 @@
 namespace opendash::engine
 {
 
+inline constexpr u32 kDirectorFramerateAverageInterval = 50;
+
 struct ScheduledCallback {
     Callback<> function;
     float delayRemaining;
@@ -58,6 +60,13 @@ public:
     inline InputScheduler& getInputScheduler() { return inputScheduler_; }
     float getTimeScale() const;
     float getScaledDeltaTime() const;
+    float getTotalTime() const;
+    float getScaledTotalTime() const;
+    u32 getTotalFrames() const;
+    float getFrameTime() const; // get frame time in milliseconds
+    float getWorstFrameTime() const;
+    float getAverageFrameRate() const;
+    float getRawFrameRate() const;
 
     /*
         Get the dimensions of the visible portion of
@@ -128,6 +137,16 @@ private:
     float deltaTime_ = 0.0f;
     float timeScale_ = 1.0f;
     float scaledDeltaTime_ = 0.0f;
+    float totalTime_ = 0.0f; // elapsed time regardless of time scale
+    float scaledTotalTime_ = 0.0f; // elapsed time taking into consideration time scale
+    u32 frames_ = 0;
+
+    // For framerate calculation
+    u32 accumulatedFrames_ = 0;
+    float accumulatedDeltaTime_ = 0.0f;
+    float worstDeltaTime_ = 0.0f;
+    float averageFramerate_ = 0.0f;
+    float worstFrameTime_ = 0.0f;
 
     float screenScaleFactorW_   = 0.0f;
     float screenScaleFactorH_   = 0.0f;

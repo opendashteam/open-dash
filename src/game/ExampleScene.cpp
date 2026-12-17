@@ -15,6 +15,12 @@ void ExampleScene::update(float dt) {
 
     // Director::get()->moveCameraByX(movementAmount);
     
+    if (Director::get()->getTotalFrames() % kDirectorFramerateAverageInterval == 0)
+        log::info("fps: {:.1f}, worst: {:.2f}",
+                    Director::get()->getAverageFrameRate(),
+                    Director::get()->getWorstFrameTime()
+        );
+
     // const float minY = 105.0f;
     // const float maxY = Director::get()->getVisibleSize().height - exampleSprite_->getContentHeight() / 2;
 
@@ -134,18 +140,17 @@ bool ExampleScene::init() {
 
     
     // LIGHTNING //
+    Director::get()->scheduleOnce([this]() {
+        for (int i = 0; i < 2000; i++) {
 
-    for (int i = 0; i < 200; i++) {
+            auto lightning = addChild(
+                Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffect100KeyChest)
+            );
 
-        Director::get()->scheduleOnce([this]() {
-            auto lightning = addChild(Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffectMiniSizePortal));
-            lightning->setPosition(exampleSprite_->getPosition() /*+ Point{80.0f, 0.0f}*/);  
-        }, i * 0.2f);
-        
-    }
-
-
-
+            lightning->setPosition(exampleSprite_->getPosition());
+            
+        }
+    }, 2.0f);
 
 
 
@@ -191,7 +196,7 @@ bool ExampleScene::init() {
 
     // auto ncs = exampleSprite_->addChild(Sprite::createWithFrame("ncs_med_001.png"));
 
-    // LAYOUT TEST
+    // LAYOUT TEST //
 
     // auto bottomBar = addChild(Node::create());
     // bottomBar->makeWidthHugContents();

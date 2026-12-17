@@ -126,6 +126,7 @@ bool SDLGPUGraphics::init() {
     }
 
     // Disable v-sync
+    // TODO: not hardcode this
     if (SDL_WindowSupportsGPUPresentMode(device_, window_, SDL_GPU_PRESENTMODE_MAILBOX))
         SDL_SetGPUSwapchainParameters(device_, window_, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
 
