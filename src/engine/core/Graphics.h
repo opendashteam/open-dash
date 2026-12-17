@@ -6,9 +6,12 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "Mesh.h"
+#include "../rendering/LineMesh.h"
 
 namespace opendash::engine
 {
+
+class LineMesh;
 
 // Abstract class
 class Graphics
@@ -58,7 +61,10 @@ public:
     virtual void drawFilledCircle(engine::u32 segments) = 0;
     virtual void drawOutlineCircle(engine::u32 segments) = 0;
 
-    virtual void drawLines(const std::vector<engine::Point>& points, bool looped) = 0;
+    virtual InternalLineMesh lineMeshCreate(const std::vector<Point>& points, LineMode mode) = 0;
+    virtual void lineMeshDestroy(InternalLineMesh mesh) = 0;
+    virtual void drawLineMesh(InternalLineMesh mesh) = 0;
+    // virtual void drawOutlineMesh(const engine::OutlineMesh& outlineMesh) = 0;
 
 public:
     static Graphics* get();

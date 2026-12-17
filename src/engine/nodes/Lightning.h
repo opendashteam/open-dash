@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ColorNode.h"
+#include "../rendering/LineMesh.h"
 
 namespace opendash::constants {
     constexpr int LightningDefaultDisplacement = 160;
@@ -13,6 +14,7 @@ namespace opendash::engine
 
 class Lightning : public ColorNode {
 public:
+    Lightning() = default;
     static std::unique_ptr<Lightning> create(const Point& strikePoint, const Point& secondStrikePoint = PointZero, float duration = constants::LightningDefaultDuration);
 
     // setters
@@ -43,7 +45,7 @@ private:
 
     float duration_ = constants::LightningDefaultDuration;
 
-    std::vector<Point> points_ = {};
+    LineMesh line_ = LineMesh(LineMode::List);
 };
 
 }

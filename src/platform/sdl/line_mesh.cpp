@@ -8,9 +8,9 @@ using namespace opendash::engine;
 namespace opendash::platform
 {
 
-OutlineMeshBuffers SDLGPUGraphics::createOutlineBuffersFromPoints(const std::vector<engine::Point>& points, bool looped)
+InternalMesh SDLGPUGraphics::lineMeshCreate(const std::vector<engine::Point> &points, engine::LineMode mode)
 {
-    OutlineMesh mesh = computeOutlineMeshFromPoints(points, looped ? LineMode::Loop : LineMode::List);
+    OutlineMesh mesh = computeOutlineMeshFromPoints(points, mode);
 
     SDL_GPUBuffer* vertex = gpu::createStaticGPUBuffer(
         mesh.vertices.size() * sizeof(OutlineVertex),
@@ -24,12 +24,12 @@ OutlineMeshBuffers SDLGPUGraphics::createOutlineBuffersFromPoints(const std::vec
         mesh.indices.data()
     );
 
-    return { vertex, index, (u32)mesh.indices.size() };
+    return new OutlineMeshBuffers(vertex, index, (u32)mesh.indices.size());
 }
 
-void SDLGPUGraphics::drawLines(const std::vector<engine::Point> &points, bool looped)
+void SDLGPUGraphics::drawLineMesh(engine::InternalLineMesh mesh)
 {
-    OutlineMeshBuffers buffers = createOutlineBuffersFromPoints(points, looped);
+    auto& buffers = *(OutlineMeshBuffers*)mesh;
 
     OutlineUBO ubo{ activeTransform_, Color4F::toVector(activeDrawColor_), activeLineWidth_ / Director::get()->getScreenScale() };
 
@@ -38,6 +38,14 @@ void SDLGPUGraphics::drawLines(const std::vector<engine::Point> &points, bool lo
     setIndexBuffer(buffers.indexBuffer);
     setVertexBuffer(buffers.vertexBuffer);
     drawIndexed(buffers.indexCount);
+}
+
+void SDLGPUGraphics::lineMeshDestroy(engine::InternalLineMesh mesh)
+{
+    auto* buffers = (OutlineMeshBuffers*)mesh;
+    gpu::release(buffers->indexBuffer);
+    gpu::release(buffers->vertexBuffer);
+    delete buffers;
 }
 
 }

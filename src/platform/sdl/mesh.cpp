@@ -75,22 +75,16 @@ void SDLGPUGraphics::drawMesh(
 
     MeshUBO ubo { activeTransform_, Color4F::toVector(activeDrawColor_) };
 
-    SDL_PushGPUVertexUniformData(commandBuffer_, UNIFORM_SLOT_MESH_UBO, &ubo, sizeof(ubo));
+    pushUniform(UNIFORM_SLOT_MESH_UBO, ubo);
+
     if (rawTexture == nullptr)
         setPipeline(solidMeshPipeline_.get(activeBlendMode_));
     else {
         auto texture = (TextureContainer*)rawTexture;
         setPipeline(textureMeshPipeline_.get(activeBlendMode_));
 
-        SDL_GPUTextureSamplerBinding textureBinding{};
-        textureBinding.texture = texture->texture;
         // TODO: Customize wrap params
-        textureBinding.sampler = gpu::fetchSampler(spriteBatchWrapParams);
-
-        if (!textureBinding.sampler)
-            return;
-
-        SDL_BindGPUFragmentSamplers(renderPass_, 0, &textureBinding, 1);
+        setFragmentSampler(texture->texture, gpu::fetchSampler(spriteBatchWrapParams));
     }
     
     setVertexBuffer(mesh->vertexBuffer);

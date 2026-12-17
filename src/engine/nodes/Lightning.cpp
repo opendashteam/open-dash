@@ -58,7 +58,9 @@ bool Lightning::init(const Point &strikePoint, const Point &secondStrikePoint, f
     strikePoint_ = strikePoint;
     secondStrikePoint_ = secondStrikePoint;
     duration_ = duration;
-    points_ = computeLightningPoints(strikePoint_, secondStrikePoint_, displacement_,minDisplacement_, seed_, splitMode_);
+    line_.setPoints(
+        computeLightningPoints(strikePoint_, secondStrikePoint_, displacement_,minDisplacement_, seed_, splitMode_)
+    );
 
     strike();  
 
@@ -87,7 +89,7 @@ void Lightning::draw() {
     gfx->setLineWidth(lineWidth_);
     gfx->setBlendMode(BlendMode::Additive);
 
-    gfx->drawLines(points_, false);
+    line_.draw();
 }
 
 }

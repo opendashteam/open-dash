@@ -109,37 +109,42 @@ bool ExampleScene::init() {
 
 
     // TIMEWARP //
-    Director::get()->setTimeScale(0.5f);
+    // Director::get()->setTimeScale(0.25f);
 
 
     // SCHEDULING //
     Director::get()->scheduleOnce([this]() {
 
+        // CIRCLE WAVE //
+
         addChild(CircleWave::create(
             constants::presets::CircleEffectPortalWave
-        ))->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});//->follow(exampleSprite_);
+        ))->follow(exampleSprite_);
 
         auto circleEffect = addChild(CircleWave::create(
             constants::presets::CircleEffectPortalWaveExtra
         ));
 
-        // circleEffect->follow(exampleSprite_);
+        circleEffect->follow(exampleSprite_);
         circleEffect->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});
         circleEffect->setColor(Color3B::Green);   
-        
-        
-        // LIGHTNING //
 
-        for (int i = 0; i < 10; i++) {
-            auto lightning = addChild(Lightning::create({ 60.0f, 400.0f }));
-            lightning->setColor(Color3B::Cyan);
-            lightning->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});            
-        }
-
-    }, 1.0f);
+    }, 0.6f);
 
     
+    // LIGHTNING //
 
+    for (int i = 0; i < 200; i++) {
+
+        Director::get()->scheduleOnce([this]() {
+            auto lightning = addChild(Lightning::create({ 60.0f, 400.0f }));
+            lightning->setColor(Color3B::Magenta);
+            lightning->setLineWidth(5);
+            lightning->setPosition(exampleSprite_->getPosition() /*+ Point{80.0f, 0.0f}*/);  
+        }, i * 0.2f);
+
+        
+    }
 
 
 

@@ -55,7 +55,9 @@ public:
     void drawFilledCircle(engine::u32 segments) override;
     void drawOutlineCircle(engine::u32 segments) override;
 
-    void drawLines(const std::vector<engine::Point>& points, bool looped) override;
+    engine::InternalLineMesh lineMeshCreate(const std::vector<engine::Point>& points, engine::LineMode mode) override;
+    void lineMeshDestroy(engine::InternalLineMesh mesh) override;
+    void drawLineMesh(engine::InternalLineMesh mesh) override;
 
 public:
     static SDLGPUGraphics* create(SDL_Window* window, GraphicsLibrary library);
@@ -92,6 +94,16 @@ private:
 
         SDL_BindGPUVertexBuffers(renderPass_, 0, &vertexBinding, 1);
     }
+    void setFragmentSampler(SDL_GPUTexture* texture, SDL_GPUSampler* sampler) {
+        SDL_GPUTextureSamplerBinding textureBinding{};
+        textureBinding.texture = texture;
+        textureBinding.sampler = sampler;
+
+        if (!textureBinding.sampler)
+            return;
+
+        SDL_BindGPUFragmentSamplers(renderPass_, 0, &textureBinding, 1);
+    }
     template<class T>
     void pushUniform(engine::u32 slotIndex, const T& v) {
         SDL_PushGPUVertexUniformData(commandBuffer_, slotIndex, &v, sizeof(T));
@@ -120,8 +132,8 @@ private:
     Pipelines textureMeshPipeline_;
 
     // CACHE //
-    std::unordered_map<engine::u32, SDL_GPUBuffer*>  circleBuffers_; // segment count, buffer
-    std::unordered_map<engine::u32, OutlineMeshBuffers>  outlineCircleBuffers_; // segment count, buffers
+    std::unordered_map<engine::u32, SDL_GPUBuffer*>  circleBuffers_ = {}; // segment count, buffer
+    std::unordered_map<engine::u32, OutlineMeshBuffers>  outlineCircleBuffers_ = {}; // segment count, buffers
 
     // GLOBAL STATE //
     engine::BlendMode activeBlendMode_ = engine::BlendMode::Normal;
