@@ -1,6 +1,8 @@
 #include "ExampleScene.h"
 #include "constants.h"
 #include "nodes/Ground.h"
+#include "nodes/PlayerFireBoostSprite.h"
+#include "nodes/Background.h"
 
 namespace opendash
 {
@@ -16,7 +18,7 @@ void ExampleScene::update(float dt) {
     // Director::get()->moveCameraByX(movementAmount);
     
     if (Director::get()->getTotalFrames() % kDirectorFramerateAverageInterval == 0)
-        log::info("fps: {:.1f}, worst: {:.2f}",
+        log::info("fps: {:.1f}, worst: {:.2f}ms",
                     Director::get()->getAverageFrameRate(),
                     Director::get()->getWorstFrameTime()
         );
@@ -108,6 +110,29 @@ bool ExampleScene::init() {
 
     ground_->setPositionY(91.0f); // Correct
 
+
+    // FIRE BOOST SPRITE //
+
+    auto spawnFireBoost = [this, visibleSize](float rotation, float size, const Point& offset) {
+        auto fireBoost = addChild(PlayerFireBoostSprite::create());
+
+        fireBoost->setPosition((visibleSize / 2) + offset);
+        fireBoost->setRotation(rotation);
+        fireBoost->setSize(size);
+        fireBoost->setScale(0.0f);
+
+        Tween<float>::create(0.0f)
+            .delay(0.5f)
+            .call([fireBoost]{ fireBoost->animateFireIn(); })
+            .delay(5.0f)
+            .call([fireBoost]{ fireBoost->animateFireOut(); })
+            .start();
+    };
+
+    spawnFireBoost(90.0f, constants::SwingFireMiddleSize, { -14.0f, 0.0f });
+    spawnFireBoost(45.0f, constants::SwingFireTopBottomSize, { -9.5f, -10.0f });
+    spawnFireBoost(135.0f, constants::SwingFireTopBottomSize, { -9.5f, 10.0f });
+
     // auto ps = addChild(ParticleSystem::create("speedEffect.plist"));
     // ps->positionType = PositionType::Relative;
     // ps = addChild(ParticleSystem::create("portalEffect01.plist"));
@@ -125,41 +150,37 @@ bool ExampleScene::init() {
 
 
     // SCHEDULING //
-    Director::get()->scheduleOnce([this]() {
+    // Director::get()->scheduleOnce([this]() {
 
-        // CIRCLE WAVE //
+    //     // CIRCLE WAVE //
 
-        addChild(CircleWave::create(
-            constants::presets::CircleEffectPortalWave
-        ))->follow(exampleSprite_);
+    //     addChild(CircleWave::create(
+    //         constants::presets::CircleEffectPortalWave
+    //     ))->follow(exampleSprite_);
 
-        auto circleEffect = addChild(CircleWave::create(
-            constants::presets::CircleEffectPortalWaveExtra
-        ));
+    //     auto circleEffect = addChild(CircleWave::create(
+    //         constants::presets::CircleEffectPortalWaveExtra
+    //     ));
 
-        circleEffect->follow(exampleSprite_);
-        circleEffect->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});
-        circleEffect->setColor(Color3B::Green);   
+    //     circleEffect->follow(exampleSprite_);
+    //     circleEffect->setPosition(exampleSprite_->getPosition() + Point{80.0f, 0.0f});
+    //     circleEffect->setColor(Color3B::Green);   
 
-    }, 0.6f);
+    // }, 0.6f);
 
     
     // LIGHTNING //
-    Director::get()->scheduleOnce([this]() {
-        for (int i = 0; i < 100; i++) {
+    // Director::get()->scheduleOnce([this]() {
+    //     for (int i = 0; i < 100; i++) {
 
-            auto lightning = addChild(
-                Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffectNormalSizePortal)
-            );
+    //         auto lightning = addChild(
+    //             Lightning::createWithPreset({ 60.0f, 400.0f }, constants::presets::LightningEffectNormalSizePortal)
+    //         );
 
-            lightning->setPosition(exampleSprite_->getPosition());
+    //         lightning->setPosition(exampleSprite_->getPosition());
             
-        }
-    }, 2.0f);
-
-
-
-
+    //     }
+    // }, 2.0f);
 
 
 

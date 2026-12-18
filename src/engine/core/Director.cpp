@@ -241,16 +241,16 @@ const Size &Director::getFrameSize() const {
 }
 
 void Director::handleTweens() {
-    for (Tween* tween : activeTweens_) {
+    for (TweenBase* tween : activeTweens_) {
         if (tween) tween->step(scaledDeltaTime_);
     }
 
-    for (Tween* target : pendingTweenRemovals_) {
-        std::erase_if(activeTweens_, [target](Tween* t) {
+    for (TweenBase* target : pendingTweenRemovals_) {
+        std::erase_if(activeTweens_, [target](TweenBase* t) {
             return t == target;
         });
 
-        std::erase_if(allTweens_, [target](const std::unique_ptr<Tween>& t) {
+        std::erase_if(allTweens_, [target](const std::unique_ptr<TweenBase>& t) {
             return t.get() == target;
         });
     }
@@ -258,16 +258,16 @@ void Director::handleTweens() {
     pendingTweenRemovals_.clear();
 }
 
-Tween& Director::queueTween(std::unique_ptr<Tween> tween) {
+TweenBase& Director::queueTween(std::unique_ptr<TweenBase> tween) {
     allTweens_.push_back(std::move(tween));
     return *allTweens_.back();
 }
 
-void Director::startTween(Tween *tween) {
+void Director::startTween(TweenBase *tween) {
     activeTweens_.push_back(tween);
 }
 
-void Director::removeTween(Tween *tween) {
+void Director::removeTween(TweenBase *tween) {
     // Queue instead of deleting immediately
     pendingTweenRemovals_.push_back(tween);
 }

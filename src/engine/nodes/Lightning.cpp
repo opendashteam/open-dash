@@ -88,7 +88,7 @@ bool Lightning::init(const Point &strikePoint, const Point &secondStrikePoint, f
 
 void Lightning::strike() {
 
-    Tween::create(getOpacity())
+    Tween<float>::create(getOpacity())
         .to(duration_, 0.0f, {
             .onUpdate = [this](float v){ setOpacity(v); },
             .onComplete = [this] {

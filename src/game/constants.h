@@ -7,6 +7,8 @@
 namespace opendash::constants
 {
     inline constexpr int MinSecondaryGroundID = 8;
+    inline constexpr float SwingFireMiddleSize = 0.96000004f;
+    inline constexpr float SwingFireTopBottomSize = 0.72f;
 
     namespace player {
         inline constexpr float PhysicsFrameRate     = 60.0f;

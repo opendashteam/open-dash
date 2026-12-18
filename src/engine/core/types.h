@@ -381,6 +381,34 @@ enum class BlendMode {
     Multiplicative
 };
 
+enum class EasingType {
+    Linear,
+
+    EaseIn,
+    EaseOut,
+    EaseInOut,
+
+    ExponentialIn,
+    ExponentialOut,
+    ExponentialInOut,
+
+    SineIn,
+    SineOut,
+    SineInOut,
+
+    ElasticIn,
+    ElasticOut,
+    ElasticInOut,
+
+    BounceIn,
+    BounceOut,
+    BounceInOut,
+
+    BackIn,
+    BackOut,
+    BackInOut,
+};
+
 } // end of namespace opendash
 
 // This allows you to use Point, etc.. in the logger and it will be automatically converted

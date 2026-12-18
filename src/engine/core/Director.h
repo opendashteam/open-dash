@@ -22,6 +22,9 @@ struct ScheduledCallback {
 */
 class Director : public Singleton<Director> {
     friend class Singleton<Director>;
+    friend class TweenBase;
+
+    template <typename T>
     friend class Tween;
 public:
     void tick();
@@ -104,9 +107,9 @@ protected:
 private:
 
     // Tweens
-    Tween& queueTween(std::unique_ptr<Tween> tween);
-    void startTween(Tween* tween);
-    void removeTween(Tween* tween);
+    TweenBase& queueTween(std::unique_ptr<TweenBase> tween);
+    void startTween(TweenBase* tween);
+    void removeTween(TweenBase* tween);
     void handleTweens();
     
 private:
@@ -154,9 +157,9 @@ private:
     float screenScaleFactorMax_ = 0.0f;
     float screenScale_          = 0.0f;
 
-    std::vector<std::unique_ptr<Tween>> allTweens_{};
-    std::vector<Tween*> activeTweens_{};
-    std::vector<Tween*> pendingTweenRemovals_;
+    std::vector<std::unique_ptr<TweenBase>> allTweens_{};
+    std::vector<TweenBase*> activeTweens_{};
+    std::vector<TweenBase*> pendingTweenRemovals_;
 
     std::vector<ScheduledCallback> scheduledCallbacks_{};
 };

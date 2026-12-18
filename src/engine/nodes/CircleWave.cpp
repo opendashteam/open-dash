@@ -53,7 +53,7 @@ bool CircleWave::init(const CircleWavePreset& preset) {
     float endOpacity   = preset.fadeIn ? 1.0f : 0.0f;
     float opacityTweenDuration  = preset.fadeIn ? preset.duration * 0.5f : preset.duration;
 
-    Tween::create(preset.startRadius)
+    Tween<float>::create(preset.startRadius)
         .to(preset.duration, preset.endRadius, {
             .easing = type,
             .onUpdate = [this](float value) {
@@ -63,7 +63,7 @@ bool CircleWave::init(const CircleWavePreset& preset) {
         })
         .start();
 
-    Tween::create(startOpacity)
+    Tween<float>::create(startOpacity)
         .to(opacityTweenDuration, endOpacity, {
             .easing = type,
             .onUpdate = [this](float value) {

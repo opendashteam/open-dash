@@ -44,6 +44,7 @@ public:
     virtual void draw();
     virtual void visit();
 
+    // TODO:
     // TEMPORARY: Until we have an update scheduler
     inline void scheduleUpdate() { shouldScheduleUpdate_ = true; }
     inline void unscheduleUpdate() { shouldScheduleUpdate_ = false; }
@@ -205,6 +206,7 @@ private:
     bool ignoreCameraPosition_ = false;
     bool effectiveIgnoreCameraPosition_ = false;
 
+    // TODO:
     // TEMPORARY: Until we have an update scheduler
     bool shouldScheduleUpdate_ = false;
 };

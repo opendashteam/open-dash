@@ -99,7 +99,7 @@ void Node::visit() {
     
     // draw children
     for (auto& child : children_) {
-        child->visit();
+        if (child) child->visit();
     }
 }
 
